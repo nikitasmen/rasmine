@@ -6,7 +6,7 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: home.nikmen.duckdns.org,home.nikmen.duckdns.org:8443
+      HOMEPAGE_ALLOWED_HOSTS: "*"        # safe: port is localhost-only, Caddy + SSO in front
     volumes:
       - ./config:/app/config
       - /srv:/srv:ro                   # disk usage widget
