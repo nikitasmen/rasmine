@@ -6,6 +6,6 @@ services:
     network_mode: host
     env_file: .env
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./conf:/etc/caddy:ro
       - ./www:/srv/www:ro
       - ./data:/data

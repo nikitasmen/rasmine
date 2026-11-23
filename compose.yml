@@ -3,3 +3,4 @@ include:
   - oauth2/compose.yml
   - filebrowser/compose.yml
   - duckdns/compose.yml
+  - uptime-kuma/compose.yml

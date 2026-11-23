@@ -44,6 +44,7 @@
 
         import svc files 8080
         import svc cockpit 9090
+        import svc status 3001
 
         handle {
                 abort

@@ -1,0 +1,12 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    network_mode: host                 # so it can check localhost:8081, :9090 etc.
+    environment:
+      UPTIME_KUMA_HOST: 127.0.0.1      # only reachable through Caddy + SSO
+      UPTIME_KUMA_PORT: 3001
+    volumes:
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
