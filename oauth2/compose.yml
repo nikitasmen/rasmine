@@ -1,0 +1,19 @@
+services:
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.7.1
+    container_name: oauth2-proxy
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - 127.0.0.1:4180:4180
+    volumes:
+      - ./emails.txt:/emails.txt:ro
+    command:
+      - --provider=google
+      - --authenticated-emails-file=/emails.txt
+      - --cookie-domain=.nikmen.duckdns.org
+      - --cookie-secure=true
+      - --reverse-proxy=true
+      - --http-address=0.0.0.0:4180
+      - --upstream=static://202
+      - --skip-provider-button=true

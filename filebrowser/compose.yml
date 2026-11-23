@@ -1,0 +1,10 @@
+services:
+  filebrowser:
+    image: gtstef/filebrowser:stable
+    container_name: filebrowser
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - /srv/filebrowser/data:/home/filebrowser/data   # config, database, thumbnail cache
+      - /srv/files:/srv/files                          # your files

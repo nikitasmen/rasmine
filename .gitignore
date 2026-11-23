@@ -1,0 +1,8 @@
+.env
+*/.env
+oauth2/emails.txt
+caddy/data/
+filebrowser/data/
+files/
+lost+found/
+*.bak
