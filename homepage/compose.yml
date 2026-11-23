@@ -1,0 +1,12 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: home.nikmen.duckdns.org:8443
+    volumes:
+      - ./config:/app/config
+      - /srv:/srv:ro                   # disk usage widget

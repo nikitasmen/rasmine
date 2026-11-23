@@ -1,0 +1,8 @@
+- resources:
+    cpu: true
+    memory: true
+    cputemp: true
+    uptime: true
+    disk: [/, /srv]
+- datetime:
+    format: { dateStyle: medium, timeStyle: short }

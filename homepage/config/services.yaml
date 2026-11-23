@@ -1,0 +1,17 @@
+- Services:
+    - Files:
+        icon: filebrowser.png
+        href: https://files.nikmen.duckdns.org:8443
+    - Status:
+        icon: uptime-kuma.png
+        href: https://status.nikmen.duckdns.org:8443
+    - Pi-hole:
+        icon: pi-hole.png
+        href: https://pihole.nikmen.duckdns.org:8443
+    - System:
+        icon: cockpit.png
+        href: https://cockpit.nikmen.duckdns.org:8443
+    - Router:
+        icon: mdi-router-wireless
+        href: http://192.168.2.1
+        description: home network only

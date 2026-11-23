@@ -29,12 +29,6 @@
 		reverse_proxy 127.0.0.1:4180
 	}
 
-	@home host home.nikmen.duckdns.org
-	handle @home {
-		root * /srv/www
-		file_server
-	}
-
 	@pihole host pihole.nikmen.duckdns.org
 	handle @pihole {
 		redir / /admin/
@@ -44,6 +38,7 @@
 	import svc files 8080
 	import svc cockpit 9090
 	import svc status 3001
+	import svc home 3000
 
 	handle {
 		abort

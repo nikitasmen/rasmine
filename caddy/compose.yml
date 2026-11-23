@@ -7,5 +7,4 @@ services:
     env_file: .env
     volumes:
       - ./conf:/etc/caddy:ro
-      - ./www:/srv/www:ro
       - ./data:/data

@@ -4,3 +4,4 @@ include:
   - filebrowser/compose.yml
   - duckdns/compose.yml
   - uptime-kuma/compose.yml
+  - homepage/compose.yml

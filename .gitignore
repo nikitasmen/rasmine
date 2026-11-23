@@ -5,3 +5,4 @@ oauth2/emails.txt
 files/
 lost+found/
 *.bak
+homepage/config/logs/
