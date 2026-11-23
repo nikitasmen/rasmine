@@ -2,3 +2,4 @@ include:
   - caddy/compose.yml
   - oauth2/compose.yml
   - filebrowser/compose.yml
+  - duckdns/compose.yml
