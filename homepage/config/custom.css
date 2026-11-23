@@ -1,0 +1,49 @@
+/* Catppuccin Macchiato, one raspberry accent. Selectors target Homepage's stable class names. */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap");
+
+:root {
+  --base: #24273a;
+  --surface: #363a4f;
+  --surface-hi: #494d64;
+  --text: #cad3f5;
+  --subtext: #a5adcb;
+  --raspberry: #ed8796;
+}
+
+html, body, #page_wrapper { background: var(--base) !important; }
+body, #page_wrapper * { font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif !important; }
+#inner_wrapper { max-width: 60rem; margin-inline: auto; }
+
+/* The name plate: the one loud thing on the page */
+#information-widgets .information-widget-greeting span {
+  color: var(--raspberry) !important;
+  font-weight: 800;
+  font-size: clamp(2.25rem, 7vw, 4rem) !important;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Readouts: quiet, tabular */
+.resource-value { font-variant-numeric: tabular-nums; color: var(--text) !important; }
+.resource-usage { background: var(--surface) !important; }
+.resource-usage > div { background: var(--subtext) !important; }
+
+/* Group headings */
+.service-group-name { color: var(--subtext) !important; font-weight: 600 !important; font-size: 1rem !important; }
+
+/* Service cards: big tap targets */
+.service-card {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-radius: 14px !important;
+  padding: 0.9rem 0.6rem !important;
+  box-shadow: none !important;
+  transition: background-color 120ms ease;
+}
+.service-card:hover { background: var(--surface-hi) !important; }
+.service-card:has(a:focus-visible) { outline: 3px solid var(--raspberry); outline-offset: 2px; }
+.service-name, .service-title { font-size: 1.1rem !important; font-weight: 600 !important; }
+.service-description { color: var(--subtext) !important; font-size: 0.85rem !important; font-weight: 400 !important; line-height: 1.4; }
+.service-icon img, .service-icon svg { width: 2.25rem; height: 2.25rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

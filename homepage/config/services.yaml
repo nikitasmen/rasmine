@@ -1,17 +1,32 @@
-- Services:
+- Everyday:
     - Files:
         icon: filebrowser.png
         href: https://files.nikmen.duckdns.org:8443
+        description: Browse, upload and share files on the hard drive
     - Status:
         icon: uptime-kuma.png
         href: https://status.nikmen.duckdns.org:8443
+        description: See what's up or down, and get alerts when it changes
+        widget:
+          type: uptimekuma
+          url: http://127.0.0.1:3001
+          slug: "{{HOMEPAGE_VAR_KUMA_SLUG}}"
+
+- Admin:
     - Pi-hole:
         icon: pi-hole.png
         href: https://pihole.nikmen.duckdns.org:8443
+        description: Ad blocking and the home network's DNS
+        widget:
+          type: pihole
+          url: http://127.0.0.1:8081
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
     - System:
-        icon: cockpit.png
+        icon: mdi-console-#cad3f5
         href: https://cockpit.nikmen.duckdns.org:8443
+        description: Updates, logs and a terminal on the Pi
     - Router:
-        icon: mdi-router-wireless
+        icon: mdi-router-wireless-#cad3f5
         href: http://192.168.2.1
-        description: home network only
+        description: Vodafone router settings, works only at home

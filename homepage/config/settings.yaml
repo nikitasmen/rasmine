@@ -2,3 +2,13 @@ title: Raspberry Pi
 theme: dark
 color: slate
 headerStyle: clean
+hideVersion: true
+disableUpdateCheck: true
+useEqualHeights: true
+layout:
+  Everyday:
+    style: row
+    columns: 2
+  Admin:
+    style: row
+    columns: 3
