@@ -1,56 +1,55 @@
-
 (sso) {
-        @protected not host auth.nikmen.duckdns.org
-        forward_auth @protected 127.0.0.1:4180 {
-                uri /oauth2/auth
-                @login status 401
-                handle_response @login {
-                        redir * https://auth.nikmen.duckdns.org:8443/oauth2/start?rd={scheme}://{hostport}{uri}
-                }
-        }
+	@protected not host auth.nikmen.duckdns.org
+	forward_auth @protected 127.0.0.1:4180 {
+		uri /oauth2/auth
+		@login status 401
+		handle_response @login {
+			redir * https://auth.nikmen.duckdns.org:8443/oauth2/start?rd={scheme}://{hostport}{uri}
+		}
+	}
 }
 
 # one line per service: import svc <subdomain> <port>
 (svc) {
-        @{args[0]} host {args[0]}.nikmen.duckdns.org
-        handle @{args[0]} {
-                reverse_proxy localhost:{args[1]}
-        }
+	@{args[0]} host {args[0]}.nikmen.duckdns.org
+	handle @{args[0]} {
+		reverse_proxy localhost:{args[1]}
+	}
 }
 
 *.nikmen.duckdns.org, *.nikmen.duckdns.org:8443 {
-        tls {
-                dns duckdns {env.DUCKDNS_TOKEN}
-                resolvers 1.1.1.1
-        }
-        import sso
+	tls {
+		dns duckdns {env.DUCKDNS_TOKEN}
+		resolvers 1.1.1.1
+	}
+	import sso
 
-        @auth host auth.nikmen.duckdns.org
-        handle @auth {
-                reverse_proxy 127.0.0.1:4180
-        }
+	@auth host auth.nikmen.duckdns.org
+	handle @auth {
+		reverse_proxy 127.0.0.1:4180
+	}
 
-        @home host home.nikmen.duckdns.org
-        handle @home {
-                root * /srv/www
-                file_server
-        }
+	@home host home.nikmen.duckdns.org
+	handle @home {
+		root * /srv/www
+		file_server
+	}
 
-        @pihole host pihole.nikmen.duckdns.org
-        handle @pihole {
-                redir / /admin/
-                reverse_proxy localhost:8081
-        }
+	@pihole host pihole.nikmen.duckdns.org
+	handle @pihole {
+		redir / /admin/
+		reverse_proxy localhost:8081
+	}
 
-        import svc files 8080
-        import svc cockpit 9090
-        import svc status 3001
+	import svc files 8080
+	import svc cockpit 9090
+	import svc status 3001
 
-        handle {
-                abort
-        }
+	handle {
+		abort
+	}
 }
 
 http://192.168.2.7 {
-        redir https://home.nikmen.duckdns.org
+	redir https://home.nikmen.duckdns.org
 }
