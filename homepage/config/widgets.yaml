@@ -8,9 +8,7 @@
     uptime: true
 - resources:
     label: SD card
-    expanded: true
     disk: /mnt/sd
 - resources:
     label: Hard drive
-    expanded: true
     disk: /mnt/hdd
