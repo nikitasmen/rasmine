@@ -6,3 +6,4 @@ files/
 lost+found/
 *.bak
 homepage/config/logs/
+docker/
