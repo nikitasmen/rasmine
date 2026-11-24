@@ -6,4 +6,11 @@
     memory: true
     cputemp: true
     uptime: true
-    disk: [/, /srv]
+- resources:
+    label: SD card
+    expanded: true
+    disk: /mnt/sd
+- resources:
+    label: Hard drive
+    expanded: true
+    disk: /mnt/hdd

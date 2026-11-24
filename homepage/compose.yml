@@ -4,11 +4,14 @@ services:
     container_name: homepage
     restart: unless-stopped
     network_mode: host                 # so widgets can reach Pi-hole (:8081) and Uptime Kuma (:3001)
-    env_file: .env                     # HOMEPAGE_VAR_PIHOLE_KEY, HOMEPAGE_VAR_KUMA_SLUG
+    env_file:                          # HOMEPAGE_VAR_PIHOLE_KEY, HOMEPAGE_VAR_KUMA_SLUG
+      - path: .env
+        required: false                # missing .env must not block the whole stack
     environment:
       HOSTNAME: 127.0.0.1              # only reachable through Caddy + SSO
       PORT: 3000
       HOMEPAGE_ALLOWED_HOSTS: "*"      # safe: localhost-only, Caddy + SSO in front
     volumes:
       - ./config:/app/config
-      - /srv:/srv:ro                   # disk usage widget
+      - /usr:/mnt/sd:ro                # any SD-card dir; container / is on the HDD (docker data-root)
+      - /srv:/mnt/hdd:ro
