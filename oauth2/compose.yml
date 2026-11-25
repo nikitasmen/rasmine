@@ -12,6 +12,7 @@ services:
       - --provider=google
       - --authenticated-emails-file=/emails.txt
       - --cookie-domain=.nikmen.duckdns.org
+      - --whitelist-domain=.nikmen.duckdns.org:*
       - --cookie-secure=true
       - --reverse-proxy=true
       - --http-address=0.0.0.0:4180
