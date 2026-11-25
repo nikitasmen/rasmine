@@ -1,8 +1,0 @@
-include:
-  - caddy/compose.yml
-  - oauth2/compose.yml
-  - filebrowser/compose.yml
-  - duckdns/compose.yml
-  - uptime-kuma/compose.yml
-  - homepage/compose.yml
-  - portainer/compose.yml

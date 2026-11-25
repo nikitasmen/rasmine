@@ -6,8 +6,11 @@ set -e
 # Pi-hole first: it's the house DHCP/DNS and must not wait on Docker.
 systemctl enable --now pihole-FTL cockpit.socket docker
 
-cd /srv
-docker compose up -d --build --remove-orphans
+# One compose project per folder (what Dockge manages). One broken folder doesn't stop the rest.
+for f in /srv/*/compose.yml /srv/*/compose.yaml; do
+  [ -f "$f" ] || continue
+  docker compose -f "$f" up -d --build --remove-orphans || echo "FAILED: $f" >&2
+done
 
-docker compose ps --format 'table {{.Name}}\t{{.Status}}'
+docker ps --format 'table {{.Names}}\t{{.Status}}'
 systemctl is-active pihole-FTL cockpit.socket
