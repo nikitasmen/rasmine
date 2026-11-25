@@ -24,6 +24,14 @@
 	}
 	import sso
 
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
 	@auth host auth.nikmen.duckdns.org
 	handle @auth {
 		reverse_proxy 127.0.0.1:4180
