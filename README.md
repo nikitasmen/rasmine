@@ -32,21 +32,27 @@ across all subdomains.
 | Caddy   | —             | Docker (host net)  | 443, 8443 | `caddy/`          |
 | SSO     | `auth`        | Docker             | 4180  | `oauth2/`             |
 | Files   | `files`       | Docker             | 8080  | `filebrowser/`        |
-| Home    | `home`        | static (Caddy)     | —     | `caddy/www/`          |
+| Home    | `home`        | homepage           | 3000  | `homepage/config/`    |
 | Pi-hole | `pihole`      | native (DNS + DHCP)| 8081  | Pi-hole web UI        |
 | Cockpit | `cockpit`     | native             | 9090  | `/etc/cockpit/`       |
+| Portainer | `docker`    | Docker             | 9000  | `portainer/`          |
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.
+Their web UIs are bound to `127.0.0.1` like everything else, so the LAN can't
+skip TLS + SSO via `192.168.2.7:<port>`: `sudo sh scripts/setup-native.sh`.
+The same script enables `ufw`: inbound only SSH/DNS/:80 from the LAN, DHCP,
+and Caddy on 443/8443. Opening a new port means a `ufw allow` line there.
 
 ## Layout
 
 ```
 /srv/
 ├── compose.yml          # only an include: list — one line per service
-├── caddy/               # compose.yml, Dockerfile (Caddy + duckdns plugin), Caddyfile, www/, data/ (certs), .env
+├── caddy/               # compose.yml, Dockerfile (Caddy + duckdns plugin), Caddyfile, data/ (certs), .env
 ├── oauth2/              # compose.yml, .env (Google client + cookie secret), emails.txt
 ├── filebrowser/         # compose.yml, data/ (db + config)
+├── homepage/            # compose.yml, config/ (dashboard yaml + custom.css), .env (widget secrets)
 └── files/               # the actual files served by File Browser
 ```
 
@@ -92,9 +98,25 @@ docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfi
 - Allowed users: one email per line in `oauth2/emails.txt`, then
   `docker compose up -d --force-recreate oauth2-proxy`.
 - Never add `--email-domain=*` to oauth2-proxy — that admits any Google account.
-- Secrets live in `oauth2/.env` and `caddy/.env` (`chmod 600`). After editing a
+- Secrets live in `oauth2/.env`, `caddy/.env` and `homepage/.env` (`chmod 600`).
+  `homepage/.env` holds `HOMEPAGE_VAR_PIHOLE_KEY` (Pi-hole app password) and
+  `HOMEPAGE_VAR_KUMA_SLUG` (slug of an Uptime Kuma status page). After editing a
   `.env`, recreate the container (`up -d --force-recreate <svc>`); a restart
   does not reread it.
+
+## Storage
+
+- `/srv` is the USB HDD (`/dev/sda1`), mounted via `/etc/fstab` with `nofail`
+  so the Pi still boots (and Pi-hole still serves DHCP/DNS) if the disk dies.
+- Docker's data-root is `/srv/docker`; a drop-in
+  (`docker.service.d/wait-for-srv.conf`, `RequiresMountsFor=/srv`) makes
+  Docker wait for the disk instead of failing.
+- The empty `/srv` mount point on the SD card is immutable, so nothing can
+  write there while the disk is unmounted.
+- Set up both with `sudo sh scripts/setup-mount.sh` (safe to re-run).
+- After a power cut, if Docker fails with `mkdir /srv/docker: operation not
+  permitted`, the disk isn't mounted: `sudo mount -a`, then
+  `sudo scripts/start.sh`.
 
 ## Network facts worth remembering
 
@@ -120,4 +142,4 @@ docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfi
 | **502** after Google login | Service not running or wrong port: `docker compose ps`, `curl localhost:<port>`. |
 | Google says **redirect_uri_mismatch** | The only redirect URI must be `https://auth.nikmen.duckdns.org:8443/oauth2/callback`. |
 | oauth2-proxy **restart loop** | `docker compose logs oauth2-proxy` — usually the cookie secret (must be 32 chars: `openssl rand -hex 16`). |
-| Cockpit refuses on `:8443` | Add `Origins = https://cockpit.nikmen.duckdns.org:8443` to `/etc/cockpit/cockpit.conf`. |
+| Cockpit shows **Connection failed** / login loop | Origin not allowed: `sudo sh scripts/setup-native.sh`, then `journalctl -u cockpit -n 30`. |
