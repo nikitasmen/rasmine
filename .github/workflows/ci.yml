@@ -20,6 +20,11 @@ jobs:
             | select(.host_ip != "127.0.0.1") | "\($s): \(.published)"')
           [ -z "$bad" ] || { echo "::error::Ports exposed beyond localhost: $bad"; exit 1; }
 
+      - name: Only Dockge gets the Docker socket (it is root on the Pi)
+        run: |
+          bad=$(grep -l 'docker.sock' */compose.y*ml | grep -v '^dockge/' || true)
+          [ -z "$bad" ] || { echo "::error::docker.sock mounted in: $bad"; exit 1; }
+
       - name: oauth2-proxy is not open to every Google account
         run: "! grep -n 'email-domain' oauth2/compose.yml"
 

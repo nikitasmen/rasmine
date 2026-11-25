@@ -9,4 +9,4 @@ services:
       UPTIME_KUMA_PORT: 3001
     volumes:
       - ./data:/app/data
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # No Docker socket: even :ro gives the full Docker API = root. Monitor services by HTTP instead.
