@@ -39,6 +39,7 @@
 	import svc cockpit 9090
 	import svc status 3001
 	import svc home 3000
+	import svc docker 9000
 
 	handle {
 		abort

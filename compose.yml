@@ -5,3 +5,4 @@ include:
   - duckdns/compose.yml
   - uptime-kuma/compose.yml
   - homepage/compose.yml
+  - portainer/compose.yml
