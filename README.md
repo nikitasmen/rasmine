@@ -35,7 +35,7 @@ across all subdomains.
 | Home    | `home`        | homepage           | 3000  | `homepage/config/`    |
 | Pi-hole | `pihole`      | native (DNS + DHCP)| 8081  | Pi-hole web UI        |
 | Cockpit | `cockpit`     | native             | 9090  | `/etc/cockpit/`       |
-| Portainer | `docker`    | Docker             | 9000  | `portainer/`          |
+| Dockge  | `docker`      | Docker             | 5001  | `dockge/`             |
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.
@@ -48,7 +48,7 @@ and Caddy on 443/8443. Opening a new port means a `ufw allow` line there.
 
 ```
 /srv/
-├── compose.yml          # only an include: list — one line per service
+├── dockge/              # compose.yml, data/ — the web UI that manages every folder below
 ├── caddy/               # compose.yml, Dockerfile (Caddy + duckdns plugin), Caddyfile, data/ (certs), .env
 ├── oauth2/              # compose.yml, .env (Google client + cookie secret), emails.txt
 ├── filebrowser/         # compose.yml, data/ (db + config)
@@ -59,17 +59,20 @@ and Caddy on 443/8443. Opening a new port means a `ufw allow` line there.
 Not in git (see `.gitignore`): every `.env`, `oauth2/emails.txt`,
 `caddy/data/`, `filebrowser/data/`, `files/`.
 
+Every folder with a `compose.yml` is its own compose project ("stack"), so a
+broken file only takes down its own service. Dockge (`docker.…:8443`) shows each
+one with Start / Stop / Update / Logs and edits the files in place, so its
+changes show up in `git diff`. The CLI works too: `cd /srv/<name> && docker compose …`.
+
 ## Add a service
 
-1. `mkdir /srv/<name>` and write `/srv/<name>/compose.yml`.
+1. In Dockge: **+ Compose** (or `mkdir /srv/<name>` and write `compose.yml`).
    **Bind ports to localhost** (`127.0.0.1:<port>:<port>`) — otherwise anyone
    on the Wi-Fi can reach it directly and skip the SSO.
-2. Add `- <name>/compose.yml` to `/srv/compose.yml`.
-3. Add `import svc <name> <port>` to `caddy/Caddyfile`
+2. Add `import svc <name> <port>` to `caddy/Caddyfile`
    (for anything special — static files, redirects — write a `@<name>` block instead).
-4. Apply:
+3. Deploy it in Dockge, then apply the Caddyfile and commit:
    ```bash
-   cd /srv && docker compose up -d
    docker exec caddy caddy reload --config /etc/caddy/Caddyfile
    git add -A && git commit -m "add <name>"
    ```
@@ -84,11 +87,13 @@ rely on the app's own login.
 ## Everyday commands
 
 ```bash
-cd /srv
+# Day to day: Dockge. CLI equivalents, per folder:
+cd /srv/<name>
 docker compose ps                         # status
-docker compose logs -f <service>          # logs
-docker compose up -d <service>            # (re)start one service after editing it
-docker compose pull && docker compose up -d --build   # update all images
+docker compose logs -f                    # logs
+docker compose up -d                      # (re)start after editing compose.yml
+docker compose pull && docker compose up -d --build   # update the image
+sudo /srv/scripts/start.sh                # bring up every folder
 docker exec caddy caddy validate --config /etc/caddy/Caddyfile   # check before reload
 docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfile, no downtime
 ```
@@ -96,12 +101,12 @@ docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfi
 ## Access control
 
 - Allowed users: one email per line in `oauth2/emails.txt`, then
-  `docker compose up -d --force-recreate oauth2-proxy`.
+  `cd /srv/oauth2 && docker compose up -d --force-recreate`.
 - Never add `--email-domain=*` to oauth2-proxy — that admits any Google account.
 - Secrets live in `oauth2/.env`, `caddy/.env` and `homepage/.env` (`chmod 600`).
   `homepage/.env` holds `HOMEPAGE_VAR_PIHOLE_KEY` (Pi-hole app password) and
   `HOMEPAGE_VAR_KUMA_SLUG` (slug of an Uptime Kuma status page). After editing a
-  `.env`, recreate the container (`up -d --force-recreate <svc>`); a restart
+  `.env`, recreate the container (`docker compose up -d --force-recreate` in its folder); a restart
   does not reread it.
 
 ## Storage
@@ -139,7 +144,7 @@ docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfi
 |---|---|
 | URL shows the **router login** | Device isn't using Pi-hole for DNS (VPN, browser "secure DNS", corporate agent). Check with `dig +short home.nikmen.duckdns.org` — must be `192.168.2.7` at home. |
 | Caddy container keeps **restarting** | Caddyfile syntax error: `docker logs --tail 20 caddy`. Snippets `(sso)`/`(svc)` must be defined before they're imported. |
-| **502** after Google login | Service not running or wrong port: `docker compose ps`, `curl localhost:<port>`. |
+| **502** after Google login | Service not running or wrong port: `docker ps`, `curl localhost:<port>`. |
 | Google says **redirect_uri_mismatch** | The only redirect URI must be `https://auth.nikmen.duckdns.org:8443/oauth2/callback`. |
-| oauth2-proxy **restart loop** | `docker compose logs oauth2-proxy` — usually the cookie secret (must be 32 chars: `openssl rand -hex 16`). |
+| oauth2-proxy **restart loop** | `docker logs oauth2-proxy` — usually the cookie secret (must be 32 chars: `openssl rand -hex 16`). |
 | Cockpit shows **Connection failed** / login loop | Origin not allowed: `sudo sh scripts/setup-native.sh`, then `journalctl -u cockpit -n 30`. |
