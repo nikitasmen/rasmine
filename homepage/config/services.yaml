@@ -27,9 +27,9 @@
         href: https://cockpit.nikmen.duckdns.org:8443
         description: Updates, logs and a terminal on the Pi
     - Containers:
-        icon: portainer.png
+        icon: dockge.png
         href: https://docker.nikmen.duckdns.org:8443
-        description: Create, update, remove and monitor Docker containers
+        description: Start, stop, update and edit the Docker services
     - Router:
         icon: mdi-router-wireless-#cad3f5
         href: http://192.168.2.1

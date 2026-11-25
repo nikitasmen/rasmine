@@ -11,17 +11,11 @@ jobs:
         run: for d in */; do touch "$d.env"; done; touch oauth2/emails.txt
 
       - name: Compose files parse
-        run: docker compose config -q
-
-      - name: Every service is included in compose.yml
-        run: |
-          for f in */compose.yml; do
-            grep -qxF "  - $f" compose.yml || { echo "::error::$f missing from compose.yml"; exit 1; }
-          done
+        run: for f in */compose.y*ml; do docker compose -f "$f" config -q || exit 1; done
 
       - name: Published ports bind to localhost (else SSO is bypassable)
         run: |
-          bad=$(docker compose config --format json | jq -r '
+          bad=$(for f in */compose.y*ml; do docker compose -f "$f" config --format json; done | jq -r '
             .services | to_entries[] | .key as $s | (.value.ports // [])[]
             | select(.host_ip != "127.0.0.1") | "\($s): \(.published)"')
           [ -z "$bad" ] || { echo "::error::Ports exposed beyond localhost: $bad"; exit 1; }

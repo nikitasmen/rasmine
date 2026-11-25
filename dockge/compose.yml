@@ -1,0 +1,13 @@
+services:
+  dockge:
+    image: louislam/dockge:1
+    container_name: dockge
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:5001"   # only reachable through Caddy + SSO
+    environment:
+      DOCKGE_STACKS_DIR: /srv   # every /srv/<name>/compose.yml is a stack
+    volumes:
+      - ./data:/app/data
+      - /srv:/srv                                   # must be the same path inside and out
+      - /var/run/docker.sock:/var/run/docker.sock   # full control of Docker = root on the Pi
