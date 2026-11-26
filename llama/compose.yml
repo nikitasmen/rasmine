@@ -19,7 +19,7 @@ services:
       - --alias
       - qwen2.5-3b                     # stable model id; personas.json points at it
       - --ctx-size
-      - "2048"                         # small KV cache
+      - "4096"                         # RAG chunks go into the prompt; ~150MB extra KV for a 3B model
       - --parallel
       - "1"
       - --threads
@@ -41,6 +41,13 @@ services:
       OPENAI_API_KEY: none             # llama-server has no key; the field must be non-empty
       ENABLE_OLLAMA_API: "false"
       WEBUI_AUTH: "false"              # oauth2-proxy already gates it; can't be flipped once users exist
+      # Nothing leaves the Pi: no telemetry/update pings. Embeddings run locally (the embedding
+      # model is fetched once from Hugging Face on first use; no user data is sent).
+      ANONYMIZED_TELEMETRY: "false"
+      SCARF_NO_ANALYTICS: "true"
+      DO_NOT_TRACK: "true"
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+      ENABLE_COMMUNITY_SHARING: "false"
     volumes:
       - ./data/webui:/app/backend/data # under data/ so it stays gitignored
     mem_limit: 1g
