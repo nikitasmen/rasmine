@@ -34,3 +34,13 @@
         icon: mdi-router-wireless-#cad3f5
         href: http://192.168.2.1
         description: Vodafone router settings, works only at home
+
+- Gaming:
+    - Games:
+        icon: romm.png
+        href: https://games.nikmen.duckdns.org:8443
+        description: Retro game console in the browser (DOS, PS1 and more)
+    - Death Race:
+        icon: mdi-car-sports-#cad3f5
+        href: https://deathrace.nikmen.duckdns.org:8443
+        description: The 1976 arcade classic, remade (keyboard or gamepad)

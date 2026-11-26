@@ -48,6 +48,8 @@
 	import svc status 3001
 	import svc home 3000
 	import svc docker 5001
+	import svc games 3003
+	import svc deathrace 3004
 
 	handle {
 		abort

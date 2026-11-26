@@ -1,0 +1,60 @@
+# RomM: web game console. Library + in-browser play (EmulatorJS: DOS via dosbox-pure, PS1, and more).
+# Games live in /srv/files/games so File Browser can upload them:
+#   /srv/files/games/roms/dos/   one .zip per DOS game (Doom, Carmageddon, ...)
+#   /srv/files/games/roms/psx/   PS1 discs (.chd, or .cue + .bin)
+#   /srv/files/games/bios/psx/   PS1 BIOS (e.g. scph5501.bin), dumped from your own console
+# .env (gitignored) needs: DB_PASSWD, MARIADB_PASSWORD (same value), MARIADB_ROOT_PASSWORD, ROMM_AUTH_SECRET_KEY
+services:
+  romm:
+    image: rommapp/romm:5.4.1
+    container_name: romm
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: romm-db
+      DB_NAME: romm
+      DB_USER: romm-user
+      SCAN_WORKERS: 2                  # Pi: keep CPU for everything else
+      WEB_SERVER_CONCURRENCY: 2
+      # No metadata providers (covers/descriptions) by default: each one sends your game list out.
+      # For covers, add e.g. SCREENSCRAPER_USER/PASSWORD or STEAMGRIDDB_API_KEY to .env.
+    ports:
+      - 127.0.0.1:3003:8080
+    volumes:
+      - /srv/files/games:/romm/library
+      - ./data/resources:/romm/resources   # covers, screenshots
+      - ./data/assets:/romm/assets         # saves, save states
+      - ./data/config:/romm/config
+      - ./data/redis:/redis-data
+    depends_on:
+      romm-db:
+        condition: service_healthy
+        restart: true
+
+  deathrace:
+    # Death Race (1976 remake, fabslab/DeathRace) compiled to WebAssembly; see deathrace/Dockerfile.
+    # First build compiles raylib + the game with Emscripten: ~5-10 min on the Pi.
+    build: ./deathrace
+    image: deathrace:local
+    container_name: deathrace
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:3004:80
+
+  romm-db:
+    image: mariadb:11.4
+    container_name: romm-db
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MARIADB_DATABASE: romm
+      MARIADB_USER: romm-user
+    volumes:
+      - ./data/db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      start_interval: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5

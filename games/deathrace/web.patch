@@ -1,0 +1,132 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a90c352..4a73d9d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -25,6 +25,15 @@ if(APPLE)
+     target_link_libraries(${PROJECT_NAME} "-framework IOKit" "-framework Cocoa" "-framework OpenGL")
+ elseif(WIN32)
+     target_link_libraries(${PROJECT_NAME} winmm)
++elseif(EMSCRIPTEN)
++    # Browser build: ASYNCIFY lets the blocking while(!WindowShouldClose()) loop yield to the browser.
++    target_compile_definitions(${PROJECT_NAME} PRIVATE PLATFORM_WEB)
++    set_target_properties(${PROJECT_NAME} PROPERTIES SUFFIX ".html")
++    target_link_options(${PROJECT_NAME} PRIVATE
++        -sUSE_GLFW=3 -sASYNCIFY -sALLOW_MEMORY_GROWTH=1
++        -sEXPORTED_RUNTIME_METHODS=HEAPF32  # miniaudio (raylib audio) reads Module.HEAPF32
++        --shell-file ${raylib_SOURCE_DIR}/src/minshell.html
++        --preload-file ${CMAKE_SOURCE_DIR}/DeathRace/Content@/Content)
+ endif()
+ 
+ # Copy Content directory to build output
+diff --git a/DeathRace/AssetPath.cpp b/DeathRace/AssetPath.cpp
+index 982b3da..6537f7c 100644
+--- a/DeathRace/AssetPath.cpp
++++ b/DeathRace/AssetPath.cpp
+@@ -1,5 +1,6 @@
+ #include "AssetPath.h"
+ #include "raylib.h"
++#include <cstring>
+ #include <string>
+ 
+ std::string GetAssetPath(const char* relativePath)
+diff --git a/DeathRace/Content/Shaders/glsl100/bloom.fs b/DeathRace/Content/Shaders/glsl100/bloom.fs
+new file mode 100644
+index 0000000..5ccd918
+--- /dev/null
++++ b/DeathRace/Content/Shaders/glsl100/bloom.fs
+@@ -0,0 +1,39 @@
++#version 100
++
++precision mediump float;
++
++// Input vertex attributes (from vertex shader)
++varying vec2 fragTexCoord;
++varying vec4 fragColor;
++
++// Input uniform values
++uniform sampler2D texture0;
++uniform vec4 colDiffuse;
++
++uniform int renderWidth;
++uniform int renderHeight;
++
++const int samples = 8; // pixels per axis; higher = bigger glow, worse performance
++const float quality = 1.5; // lower = smaller glow, better quality
++const int range = (samples - 1) / 2;
++
++void main()
++{
++    vec2 size = vec2(float(renderWidth), float(renderHeight));
++    vec4 sum = vec4(0.0);
++    vec2 sizeFactor = vec2(1.0) / size * quality;
++    vec4 source = texture2D(texture0, fragTexCoord);
++
++    for (int x = -range; x <= range; x++)
++    {
++        for (int y = -range; y <= range; y++)
++        {
++            sum += texture2D(texture0, fragTexCoord + vec2(float(x), float(y)) * sizeFactor);
++        }
++    }
++
++    vec4 bloom = (sum / float(samples * samples)) * colDiffuse;
++    source *= (1.0 - clamp(bloom, 0.0, 1.0));
++
++    gl_FragColor = source + bloom;
++}
+diff --git a/DeathRace/Content/Shaders/glsl100/scanlines.fs b/DeathRace/Content/Shaders/glsl100/scanlines.fs
+new file mode 100644
+index 0000000..41df6e7
+--- /dev/null
++++ b/DeathRace/Content/Shaders/glsl100/scanlines.fs
+@@ -0,0 +1,22 @@
++#version 100
++
++precision mediump float;
++
++// Input vertex attributes (from vertex shader)
++varying vec2 fragTexCoord;
++varying vec4 fragColor;
++
++// Input uniform values
++uniform sampler2D texture0;
++uniform vec4 colDiffuse;
++
++const float attenuation = 0.2;
++const float linesFactor = 1800.0;
++
++void main()
++{
++    vec4 color = texture2D(texture0, fragTexCoord);
++    float scanline = sin(fragTexCoord.y * linesFactor) * attenuation;
++    color.xyz -= scanline * (color.xyz);
++    gl_FragColor = color;
++}
+diff --git a/DeathRace/Shaders.cpp b/DeathRace/Shaders.cpp
+index b8c8815..23de026 100644
+--- a/DeathRace/Shaders.cpp
++++ b/DeathRace/Shaders.cpp
+@@ -1,6 +1,12 @@
+ #include "AssetPath.h"
+ #include "Shaders.h"
+ 
++#if defined(PLATFORM_WEB)
++#define GLSL_DIR "Content/Shaders/glsl100/"
++#else
++#define GLSL_DIR "Content/Shaders/glsl330/"
++#endif
++
+ namespace Shaders {
+ Shader
+     bloom,
+@@ -8,8 +14,8 @@ Shader
+ 
+ void Load()
+ {
+-    bloom = LoadShader(0, GetAssetPath("Content/Shaders/glsl330/bloom.fs").c_str());
+-    scanLines = LoadShader(0, GetAssetPath("Content/Shaders/glsl330/scanlines.fs").c_str());
++    bloom = LoadShader(0, GetAssetPath(GLSL_DIR "bloom.fs").c_str());
++    scanLines = LoadShader(0, GetAssetPath(GLSL_DIR "scanlines.fs").c_str());
+ }
+ 
+ void Unload()
