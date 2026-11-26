@@ -13,10 +13,15 @@ services:
     volumes:
       - ./data:/models                 # model files live on /srv, not the SD card
     command:
-      - --hf-repo=Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M
-      - --ctx-size=2048                # small KV cache
-      - --parallel=1
-      - --threads=3                    # leave a core for Pi-hole/Caddy/Kuma
-      - --sleep-idle-seconds=300       # free the model's RAM when idle
+      - --hf-repo
+      - Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M
+      - --ctx-size
+      - "2048"                         # small KV cache
+      - --parallel
+      - "1"
+      - --threads
+      - "3"                              # leave a core for Pi-hole/Caddy/Kuma
+      - --sleep-idle-seconds
+      - "300"                            # free the model's RAM when idle
     cpus: 3                            # hard cap, so inference can't starve Kuma/oauth2-proxy
     mem_limit: 4g                      # adjust to your Pi's RAM
