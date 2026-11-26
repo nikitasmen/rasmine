@@ -15,17 +15,19 @@ services:
     # flag and value as separate items: llama.cpp mangles the `--flag=value` form
     command:
       - --hf-repo
-      - Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M
+      - unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M   # non-thinking variant: thinking mode is too slow on a Pi
       - --alias
-      - qwen2.5-3b                     # stable model id; personas.json points at it
+      - local                          # stable model id, independent of which model is loaded; personas.json points at it
       - --ctx-size
-      - "4096"                         # RAG chunks go into the prompt; ~150MB extra KV for a 3B model
+      - "4096"                         # RAG chunks go into the prompt
+      - --cache-reuse
+      - "256"                          # reuse the already-processed persona/system prompt across turns
       - --parallel
       - "1"
       - --threads
       - "3"                            # leave a core for Pi-hole/Caddy/Kuma
       - --sleep-idle-seconds
-      - "300"                          # free the model's RAM when idle
+      - "3600"                         # keep the model resident (reload from HDD is slow); free RAM after 1h idle
     cpus: 3                            # hard cap, so inference can't starve Kuma/oauth2-proxy
     mem_limit: 4g                      # only enforced with cgroup_memory=1 in cmdline.txt
 
@@ -48,6 +50,12 @@ services:
       DO_NOT_TRACK: "true"
       ENABLE_VERSION_UPDATE_CHECK: "false"
       ENABLE_COMMUNITY_SHARING: "false"
+      # Each of these is an extra model call per message; the Pi runs one at a time, so replies wait behind them.
+      # Stored settings: env only applies on a fresh data/webui. Otherwise: Admin > Settings > Interface.
+      ENABLE_TITLE_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_AUTOCOMPLETE_GENERATION: "false"
     volumes:
       - ./data/webui:/app/backend/data # under data/ so it stays gitignored
     mem_limit: 1g
