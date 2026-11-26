@@ -1,27 +1,46 @@
-# PoC: local LLM via llama.cpp's llama-server (OpenAI-compatible API + built-in chat UI).
+# PoC: local LLM. llama.cpp's llama-server (OpenAI-compatible API) + Open WebUI for personas.
 # Official multi-arch image: the arm64 build picks the best ARM CPU variant at runtime.
 # First start downloads the model from Hugging Face into ./data (the HDD), then serves it.
+# Personas: import llama/personas.json in Open WebUI (Workspace > Models > Import).
 services:
   llama:
     image: ghcr.io/ggml-org/llama.cpp:server   # ponytail: pin a server-bNNNN tag once it works
     container_name: llama
     restart: unless-stopped
-    ports:
-      - 127.0.0.1:3002:8080            # 8080 on the host is filebrowser
+    # no ports: only open-webui talks to it, over the compose network
     environment:
       LLAMA_CACHE: /models
     volumes:
       - ./data:/models                 # model files live on /srv, not the SD card
+    # flag and value as separate items: llama.cpp mangles the `--flag=value` form
     command:
       - --hf-repo
       - Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M
+      - --alias
+      - qwen2.5-3b                     # stable model id; personas.json points at it
       - --ctx-size
       - "2048"                         # small KV cache
       - --parallel
       - "1"
       - --threads
-      - "3"                              # leave a core for Pi-hole/Caddy/Kuma
+      - "3"                            # leave a core for Pi-hole/Caddy/Kuma
       - --sleep-idle-seconds
-      - "300"                            # free the model's RAM when idle
+      - "300"                          # free the model's RAM when idle
     cpus: 3                            # hard cap, so inference can't starve Kuma/oauth2-proxy
-    mem_limit: 4g                      # adjust to your Pi's RAM
+    mem_limit: 4g                      # only enforced with cgroup_memory=1 in cmdline.txt
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main  # ponytail: pin a version once it works
+    container_name: open-webui
+    restart: unless-stopped
+    depends_on: [llama]
+    ports:
+      - 127.0.0.1:3002:8080            # 8080 on the host is filebrowser
+    environment:
+      OPENAI_API_BASE_URL: http://llama:8080/v1
+      OPENAI_API_KEY: none             # llama-server has no key; the field must be non-empty
+      ENABLE_OLLAMA_API: "false"
+      WEBUI_AUTH: "false"              # oauth2-proxy already gates it; can't be flipped once users exist
+    volumes:
+      - ./data/webui:/app/backend/data # under data/ so it stays gitignored
+    mem_limit: 1g
