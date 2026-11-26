@@ -18,4 +18,5 @@ services:
       - --parallel=1
       - --threads=3                    # leave a core for Pi-hole/Caddy/Kuma
       - --sleep-idle-seconds=300       # free the model's RAM when idle
+    cpus: 3                            # hard cap, so inference can't starve Kuma/oauth2-proxy
     mem_limit: 4g                      # adjust to your Pi's RAM
