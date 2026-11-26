@@ -1,0 +1,21 @@
+# PoC: local LLM via llama.cpp's llama-server (OpenAI-compatible API + built-in chat UI).
+# Official multi-arch image: the arm64 build picks the best ARM CPU variant at runtime.
+# First start downloads the model from Hugging Face into ./data (the HDD), then serves it.
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server   # ponytail: pin a server-bNNNN tag once it works
+    container_name: llama
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:3002:8080            # 8080 on the host is filebrowser
+    environment:
+      LLAMA_CACHE: /models
+    volumes:
+      - ./data:/models                 # model files live on /srv, not the SD card
+    command:
+      - --hf-repo=Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M
+      - --ctx-size=2048                # small KV cache
+      - --parallel=1
+      - --threads=3                    # leave a core for Pi-hole/Caddy/Kuma
+      - --sleep-idle-seconds=300       # free the model's RAM when idle
+    mem_limit: 4g                      # adjust to your Pi's RAM
