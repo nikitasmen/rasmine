@@ -27,18 +27,16 @@ across all subdomains.
 
 ## What runs where
 
-| Name    | URL subdomain | Runs as            | Port  | Config                |
-|---------|---------------|--------------------|-------|-----------------------|
-| Caddy   | —             | Docker (host net)  | 443, 8443 | `caddy/`          |
-| SSO     | `auth`        | Docker             | 4180  | `oauth2/`             |
-| Files   | `files`       | Docker             | 8080  | `filebrowser/`        |
-| Home    | `home`        | homepage           | 3000  | `homepage/config/`    |
-| Pi-hole | `pihole`      | native (DNS + DHCP)| 8081  | Pi-hole web UI        |
-| Cockpit | `cockpit`     | native             | 9090  | `/etc/cockpit/`       |
-| Dockge  | `docker`      | Docker             | 5001  | `dockge/`             |
-| Games   | `games`       | Docker (RomM)      | 3003  | `games/`              |
-| Death Race | `deathrace` | Docker (static WASM) | 3004 | `games/deathrace/` |
-| Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005 | `park/` |
+| Name      | URL subdomain               | Runs as                             | Port      | Config             |
+| --------- | --------------------------- | ----------------------------------- | --------- | ------------------ |
+| Caddy     | —                           | Docker (host net)                   | 443, 8443 | `caddy/`           |
+| SSO       | `auth`                      | Docker                              | 4180      | `oauth2/`          |
+| Files     | `files`                     | Docker                              | 8080      | `filebrowser/`     |
+| Home      | `home`                      | homepage                            | 3000      | `homepage/config/` |
+| Pi-hole   | `pihole`                    | native (DNS + DHCP)                 | 8081      | Pi-hole web UI     |
+| Cockpit   | `cockpit`                   | native                              | 9090      | `/etc/cockpit/`    |
+| Dockge    | `docker`                    | Docker                              | 5001      | `dockge/`          |
+| Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005      | `park/`            |
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.
@@ -56,7 +54,6 @@ and Caddy on 443/8443. Opening a new port means a `ufw allow` line there.
 ├── oauth2/              # compose.yml, .env (Google client + cookie secret), emails.txt
 ├── filebrowser/         # compose.yml, data/ (db + config)
 ├── homepage/            # compose.yml, config/ (dashboard yaml + custom.css), .env (widget secrets)
-├── games/               # compose.yml (RomM + MariaDB + Death Race), deathrace/ (WASM build), data/, .env
 └── files/               # the actual files served by File Browser (games/ = RomM library)
 ```
 
@@ -124,16 +121,16 @@ docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfi
   write there while the disk is unmounted.
 - Set up both with `sudo sh scripts/setup-mount.sh` (safe to re-run).
 - After a power cut, if Docker fails with `mkdir /srv/docker: operation not
-  permitted`, the disk isn't mounted: `sudo mount -a`, then
+permitted`, the disk isn't mounted: `sudo mount -a`, then
   `sudo scripts/start.sh`.
 
 ## Network facts worth remembering
 
 - **The Pi is the DHCP and DNS server.** If it's down, new devices get no
   address and nothing resolves. Emergency: router → Ρυθμίσεις → LAN →
-  turn *Διακομιστής DHCP* back on.
+  turn _Διακομιστής DHCP_ back on.
 - Wildcard DNS is the Pi-hole setting `misc.dnsmasq_lines =
-  address=/nikmen.duckdns.org/192.168.2.7` (set via `pihole-FTL --config`,
+address=/nikmen.duckdns.org/192.168.2.7` (set via `pihole-FTL --config`,
   the web UI refuses it).
 - Router is a Vodafone H300s: ports 80/443 are reserved by Vodafone, hence 8443.
   The router's own admin page is still exposed on the public IP
@@ -144,11 +141,11 @@ docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfi
 
 ## Troubleshooting
 
-| Symptom | Cause / fix |
-|---|---|
-| URL shows the **router login** | Device isn't using Pi-hole for DNS (VPN, browser "secure DNS", corporate agent). Check with `dig +short home.nikmen.duckdns.org` — must be `192.168.2.7` at home. |
-| Caddy container keeps **restarting** | Caddyfile syntax error: `docker logs --tail 20 caddy`. Snippets `(sso)`/`(svc)` must be defined before they're imported. |
-| **502** after Google login | Service not running or wrong port: `docker ps`, `curl localhost:<port>`. |
-| Google says **redirect_uri_mismatch** | The only redirect URI must be `https://auth.nikmen.duckdns.org:8443/oauth2/callback`. |
-| oauth2-proxy **restart loop** | `docker logs oauth2-proxy` — usually the cookie secret (must be 32 chars: `openssl rand -hex 16`). |
-| Cockpit shows **Connection failed** / login loop | Origin not allowed: `sudo sh scripts/setup-native.sh`, then `journalctl -u cockpit -n 30`. |
+| Symptom                                          | Cause / fix                                                                                                                                                       |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| URL shows the **router login**                   | Device isn't using Pi-hole for DNS (VPN, browser "secure DNS", corporate agent). Check with `dig +short home.nikmen.duckdns.org` — must be `192.168.2.7` at home. |
+| Caddy container keeps **restarting**             | Caddyfile syntax error: `docker logs --tail 20 caddy`. Snippets `(sso)`/`(svc)` must be defined before they're imported.                                          |
+| **502** after Google login                       | Service not running or wrong port: `docker ps`, `curl localhost:<port>`.                                                                                          |
+| Google says **redirect_uri_mismatch**            | The only redirect URI must be `https://auth.nikmen.duckdns.org:8443/oauth2/callback`.                                                                             |
+| oauth2-proxy **restart loop**                    | `docker logs oauth2-proxy` — usually the cookie secret (must be 32 chars: `openssl rand -hex 16`).                                                                |
+| Cockpit shows **Connection failed** / login loop | Origin not allowed: `sudo sh scripts/setup-native.sh`, then `journalctl -u cockpit -n 30`.                                                                        |

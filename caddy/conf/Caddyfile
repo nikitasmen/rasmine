@@ -56,15 +56,7 @@
 	import svc status 3001
 	import svc home 3000
 	import svc docker 5001
-<<<<<<< Updated upstream
-||||||| Stash base
-	import svc games 3003
-	import svc deathrace 3004
-=======
-	import svc games 3003
-	import svc deathrace 3004
 	import svc park 3005
->>>>>>> Stashed changes
 
 	handle {
 		abort
