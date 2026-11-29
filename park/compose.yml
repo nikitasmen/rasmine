@@ -1,0 +1,13 @@
+# Where I Park sync server. The code lives in the app repo (backend/); this stack only builds and runs it.
+# Update: docker compose build --pull && docker compose up -d
+# Only /login is behind Google SSO (see Caddyfile); it gives each device its own expiring token. No secrets here.
+services:
+  park:
+    build: https://github.com/nikitasmen/WhereIpark.git#master:backend
+    image: whereipark-backend:local
+    container_name: park
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:3005:8000
+    volumes:
+      - ./data:/data

@@ -36,6 +36,9 @@ across all subdomains.
 | Pi-hole | `pihole`      | native (DNS + DHCP)| 8081  | Pi-hole web UI        |
 | Cockpit | `cockpit`     | native             | 9090  | `/etc/cockpit/`       |
 | Dockge  | `docker`      | Docker             | 5001  | `dockge/`             |
+| Games   | `games`       | Docker (RomM)      | 3003  | `games/`              |
+| Death Race | `deathrace` | Docker (static WASM) | 3004 | `games/deathrace/` |
+| Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005 | `park/` |
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.
@@ -53,7 +56,8 @@ and Caddy on 443/8443. Opening a new port means a `ufw allow` line there.
 ├── oauth2/              # compose.yml, .env (Google client + cookie secret), emails.txt
 ├── filebrowser/         # compose.yml, data/ (db + config)
 ├── homepage/            # compose.yml, config/ (dashboard yaml + custom.css), .env (widget secrets)
-└── files/               # the actual files served by File Browser
+├── games/               # compose.yml (RomM + MariaDB + Death Race), deathrace/ (WASM build), data/, .env
+└── files/               # the actual files served by File Browser (games/ = RomM library)
 ```
 
 Not in git (see `.gitignore`): every `.env`, `oauth2/emails.txt`,

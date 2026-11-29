@@ -1,5 +1,13 @@
 (sso) {
-	@protected not host auth.nikmen.duckdns.org
+	# park: the phone app can't send the SSO cookie. Only park's /login (where a device signs in
+	# and gets a token) goes through SSO; the rest of park checks that token itself (WhereIpark repo, backend/server.py).
+	@protected {
+		not host auth.nikmen.duckdns.org
+		not {
+			host park.nikmen.duckdns.org
+			not path /login
+		}
+	}
 	forward_auth @protected 127.0.0.1:4180 {
 		uri /oauth2/auth
 		@login status 401
@@ -48,6 +56,15 @@
 	import svc status 3001
 	import svc home 3000
 	import svc docker 5001
+<<<<<<< Updated upstream
+||||||| Stash base
+	import svc games 3003
+	import svc deathrace 3004
+=======
+	import svc games 3003
+	import svc deathrace 3004
+	import svc park 3005
+>>>>>>> Stashed changes
 
 	handle {
 		abort
