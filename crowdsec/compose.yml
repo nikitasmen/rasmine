@@ -1,0 +1,19 @@
+services:
+  crowdsec:
+    image: crowdsecurity/crowdsec:latest
+    container_name: crowdsec
+    restart: unless-stopped
+    env_file: .env                     # NTFY_TOPIC=<long random string>, used in ntfy.yaml
+    environment:
+      TZ: Europe/Athens
+      # linux (default) brings the private-IP whitelist, so the LAN never gets banned.
+      COLLECTIONS: crowdsecurity/caddy crowdsecurity/base-http-scenarios crowdsecurity/http-cve
+    ports:
+      - 127.0.0.1:8090:8080            # local API, for the host firewall bouncer (8080 is filebrowser)
+    volumes:
+      - ./acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./profiles.yaml:/etc/crowdsec/profiles.yaml:ro
+      - ./ntfy.yaml:/etc/crowdsec/notifications/http.yaml:ro
+      - ./data/config:/etc/crowdsec
+      - ./data/db:/var/lib/crowdsec/data
+      - /srv/caddy/data/logs:/var/log/caddy:ro

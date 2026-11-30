@@ -1,0 +1,5 @@
+# SSH is LAN-only (ufw), so only Caddy faces the internet.
+filenames:
+  - /var/log/caddy/access.log
+labels:
+  type: caddy

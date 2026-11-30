@@ -1,0 +1,16 @@
+# Push a phone notification per ban. Subscribe to the topic in the ntfy app.
+# Hosted ntfy.sh on purpose: still works when the Pi is the thing that's down. Topic name = the password, keep it long.
+type: http
+name: http_default
+log_level: info
+format: |
+  {{range . -}}
+  {{range .Decisions -}}
+  {{.Value}} banned for {{.Duration}}: {{.Scenario}}
+  {{end -}}
+  {{end -}}
+url: https://ntfy.sh/${NTFY_TOPIC}
+method: POST
+headers:
+  Title: CrowdSec ban
+  Tags: shield

@@ -30,6 +30,13 @@
 		dns duckdns {env.DUCKDNS_TOKEN}
 		resolvers 1.1.1.1
 	}
+	# JSON access log for CrowdSec. Own folder so CrowdSec mounts it without seeing the TLS keys in /data.
+	log {
+		output file /data/logs/access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
 	import sso
 
 	header {
