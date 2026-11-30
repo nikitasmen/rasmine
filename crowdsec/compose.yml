@@ -4,6 +4,8 @@ services:
     container_name: crowdsec
     restart: unless-stopped
     env_file: .env                     # NTFY_TOPIC=<long random string>, used in ntfy.yaml
+    # No ENROLL_KEY here: the image re-enrolls on every start under set -e, so no internet at boot = crash loop.
+    # Dashboard enrollment is one-time, in scripts/setup-crowdsec.sh.
     environment:
       TZ: Europe/Athens
       # linux (default) brings the private-IP whitelist, so the LAN never gets banned.
