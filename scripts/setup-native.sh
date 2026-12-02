@@ -33,7 +33,9 @@ ufw default deny incoming
 ufw default allow outgoing
 ufw allow from 192.168.2.0/24 to any port 22 proto tcp   # SSH, LAN only
 ufw allow from 192.168.2.0/24 to any port 53             # DNS (Pi-hole), LAN only
-ufw allow 67/udp                                         # DHCP: clients ask from 0.0.0.0
+ufw allow from 192.168.2.0/24 to any port 22000         # Syncthing direct sync, LAN only (away = relays)
+ufw allow from 192.168.2.0/24 to any port 21027 proto udp   # Syncthing LAN discovery
+ufw allow 67/udp                                        # DHCP: clients ask from 0.0.0.0
 ufw allow from 192.168.2.0/24 to any port 80 proto tcp   # Caddy http→https redirect
 ufw allow 443/tcp                                        # Caddy (router maps public 8443 → 443)
 ufw allow 8443/tcp                                       # Caddy, same URL at home

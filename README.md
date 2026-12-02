@@ -37,6 +37,16 @@ across all subdomains.
 | Cockpit   | `cockpit`                   | native                              | 9090      | `/etc/cockpit/`    |
 | Dockge    | `docker`                    | Docker                              | 5001      | `dockge/`          |
 | Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005      | `park/`            |
+| Syncthing | `sync`                      | Docker (host net)                   | 8384      | `syncthing/`       |
+
+### Phone photos
+
+Syncthing copies the phone's camera folder into `/srv/files/Phone` (visible in Files).
+1. Phone: install Syncthing-Fork (Android) or Möbius Sync (iOS), add the Pi's device ID
+   from `sync.…:8443` → Actions → Show ID.
+2. Phone: share the camera folder as **Send Only**. Pi: accept it with path `/var/syncthing/Phone`,
+   type **Receive Only**, and in Advanced tick **Ignore Delete**, so clearing space on the
+   phone doesn't delete the copies on the Pi.
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.

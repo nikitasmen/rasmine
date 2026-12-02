@@ -1,0 +1,15 @@
+# Phone photo sync. The phone's camera folder lands in /srv/files/Phone, so File Browser shows it.
+# Pair the phone and pick the folder in the web UI (sync.…:8443); see README "Phone photos".
+services:
+  syncthing:
+    image: syncthing/syncthing:2
+    container_name: syncthing
+    restart: unless-stopped
+    network_mode: host                 # LAN discovery (UDP 21027) + direct sync on 22000; ufw limits both to the LAN
+    environment:
+      PUID: 1000                       # same owner as /srv/files, so File Browser can rename/delete
+      PGID: 1000
+      STGUIADDRESS: 127.0.0.1:8384     # web UI only through Caddy + SSO
+    volumes:
+      - ./data:/var/syncthing          # keys + config
+      - /srv/files/Phone:/var/syncthing/Phone

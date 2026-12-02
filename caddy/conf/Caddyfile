@@ -58,6 +58,14 @@
 		reverse_proxy localhost:8081
 	}
 
+	# Syncthing rejects any Host but its own ("Host check error").
+	@sync host sync.nikmen.duckdns.org
+	handle @sync {
+		reverse_proxy localhost:8384 {
+			header_up Host localhost:8384
+		}
+	}
+
 	import svc files 8080
 	import svc cockpit 9090
 	import svc status 3001

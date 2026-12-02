@@ -3,6 +3,10 @@
         icon: filebrowser.png
         href: https://files.nikmen.duckdns.org:8443
         description: Browse, upload and share files on the hard drive
+    - Phone sync:
+        icon: syncthing.png
+        href: https://sync.nikmen.duckdns.org:8443
+        description: Photos from the phone, saved to Files › Phone
     - Status:
         icon: uptime-kuma.png
         href: https://status.nikmen.duckdns.org:8443
