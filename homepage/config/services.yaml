@@ -6,7 +6,7 @@
     - Phone sync:
         icon: syncthing.png
         href: https://sync.nikmen.duckdns.org:8443
-        description: Photos from the phone, saved to Files › Phone
+        description: Photos from the phone, saved to Files › Photos › PhotoDump
     - Status:
         icon: uptime-kuma.png
         href: https://status.nikmen.duckdns.org:8443

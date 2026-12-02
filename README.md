@@ -41,10 +41,10 @@ across all subdomains.
 
 ### Phone photos
 
-Syncthing copies the phone's camera folder into `/srv/files/Phone` (visible in Files).
+Syncthing copies the phone's camera folder into `/srv/files/Photos/PhotoDump` (visible in Files).
 1. Phone: install Syncthing-Fork (Android) or Möbius Sync (iOS), add the Pi's device ID
    from `sync.…:8443` → Actions → Show ID.
-2. Phone: share the camera folder as **Send Only**. Pi: accept it with path `/var/syncthing/Phone`,
+2. Phone: share the camera folder as **Send Only**. Pi: accept it with path `/var/syncthing/PhotoDump`,
    type **Receive Only**, and in Advanced tick **Ignore Delete**, so clearing space on the
    phone doesn't delete the copies on the Pi.
 
