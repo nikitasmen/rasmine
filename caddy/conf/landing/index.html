@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>nikmen — home server</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wall: #e9edf0;       /* whitewash, cool not cream */
+    --wall-shade: #dfe4e8;
+    --ink: #1c2633;
+    --muted: #536173;
+    --cobalt: #1d4c9c;     /* enamel sign blue */
+    --cobalt-deep: #163b7a;
+    --enamel: #f7f8f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --wall: #151a21;
+      --wall-shade: #1b222b;
+      --ink: #e4e9ef;
+      --muted: #9aa7b6;
+      --cobalt: #2a5cb3;
+      --cobalt-deep: #20498f;
+      --enamel: #eef1f4;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 48px 16px;
+    background:
+      radial-gradient(120% 80% at 50% 0%, var(--wall) 40%, var(--wall-shade) 100%);
+    background-color: var(--wall);
+    color: var(--ink);
+    font: 400 17px/1.55 Archivo, system-ui, sans-serif;
+    font-variation-settings: "wdth" 100;
+  }
+  main { width: 100%; max-width: 30rem; text-align: center; }
+
+  /* the one bold thing: an enamel house plate */
+  .plate {
+    position: relative;
+    margin: 0 auto 2.5rem;
+    max-width: 22rem;
+    padding: 1.6rem 1.5rem 1.4rem;
+    border-radius: 18px;
+    background: var(--cobalt);
+    color: var(--enamel);
+    box-shadow:
+      inset 0 0 0 7px var(--cobalt),
+      inset 0 0 0 10px var(--enamel),
+      inset 0 2px 0 12px rgba(255,255,255,.08),
+      0 1px 0 var(--cobalt-deep),
+      0 14px 30px -12px rgba(22,59,122,.45);
+  }
+  .plate::before, .plate::after {          /* screw heads */
+    content: "";
+    position: absolute; top: 50%;
+    width: 9px; height: 9px; margin-top: -4.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff 0 20%, #b9c2cc 60%, #7d8894);
+  }
+  .plate::before { left: 20px; }
+  .plate::after  { right: 20px; }
+  .plate h1 {
+    margin: 0;
+    font-size: clamp(3.4rem, 15vw, 4.75rem);
+    line-height: .9;
+    font-weight: 800;
+    font-variation-settings: "wdth" 62;
+    letter-spacing: .01em;
+  }
+  .plate p {
+    margin: .55rem 0 0;
+    font-size: .95rem;
+    font-variation-settings: "wdth" 110;
+    opacity: .9;
+  }
+
+  .lede { margin: 0 0 .5rem; font-size: 1.15rem; font-weight: 600; }
+  .body { margin: 0 auto 2rem; max-width: 26rem; color: var(--muted); text-wrap: pretty; }
+  .body strong { color: var(--ink); font-weight: 600; }
+
+  .signin {
+    display: inline-flex; align-items: center; gap: .7rem;
+    padding: .85rem 1.4rem;
+    border-radius: 999px;
+    background: var(--cobalt);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s, transform .1s;
+  }
+  .signin:hover { background: var(--cobalt-deep); }
+  .signin:active { transform: translateY(1px); }
+  .signin:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .signin svg { width: 20px; height: 20px; background: #fff; border-radius: 50%; padding: 2px; }
+
+  .note { margin: 1.75rem 0 0; font-size: .875rem; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { .signin { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="plate">
+    <h1>nikmen</h1>
+    <p>a home server on a Raspberry Pi</p>
+  </div>
+
+  <p class="lede">This door is locked.</p>
+  <p class="body" id="why">The apps here are private, for family and friends on the guest list. Sign in with the Google account you were invited with and you'll go straight through.</p>
+
+  <a class="signin" id="signin" href="https://auth.nikmen.duckdns.org:8443/oauth2/start">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+    Sign in with Google
+  </a>
+
+  <p class="note">Not on the list? Ask the owner to add your email.</p>
+</main>
+<script>
+  // Return to the page the visitor actually asked for after login.
+  var here = location.href;
+  document.getElementById('signin').href += '?rd=' + encodeURIComponent(here);
+  var app = location.hostname.split('.')[0];
+  if (app && app !== 'nikmen' && app !== 'localhost') {
+    var why = document.getElementById('why');
+    why.insertAdjacentHTML('afterbegin', 'You asked for <strong></strong>. ');
+    why.querySelector('strong').textContent = app;
+  }
+</script>
+</body>
+</html>
