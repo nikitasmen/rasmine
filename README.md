@@ -59,7 +59,10 @@ One-time setup at `ha.…:8443`:
 2. Add the **Ping (ICMP)** integration with that IP. In its options set *consider home* to ~180 s,
    because phones sleep their Wi-Fi and would otherwise flicker the lights.
 3. Add **TP-Link Smart Home** (Tapo login) for the Tapo strip, and the matching integration for the second strip.
-4. Settings → Entities: rename the entity IDs to `device_tracker.phone`, `light.tapo_strip`, `light.temu_strip`.
+4. Phone: Home Assistant Companion app (server `https://ha.…:8443`, no SSO on that host), location permission **denied**;
+   enable the *Network type* (Android) / *Connection type* (iPhone) sensor. Leaving is detected instantly by it; Ping handles arriving.
+5. `automations.yaml` uses the real entity IDs (`device_tracker.phone`, `sensor.armor_22_network_type`,
+   `light.living_room_tv_strip`); after a new phone or light, update them there.
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.

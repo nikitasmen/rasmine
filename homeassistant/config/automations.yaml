@@ -1,22 +1,37 @@
-# Entity IDs: rename the real ones to these in Settings → Entities (README "Home Assistant").
 - id: lights_follow_phone_home
   alias: Lights on when phone joins Wi-Fi
   triggers:
-    - trigger: state
-      entity_id: device_tracker.phone
-      to: home
+  - trigger: state
+    entity_id: device_tracker.phone
+    to: home
+  - trigger: state
+    entity_id: sensor.armor_22_network_type
+  conditions:
+  - condition: state
+    entity_id: device_tracker.phone
+    state: home
+  - condition: template
+    value_template: '{{ states(''sensor.armor_22_network_type'') | lower in [''wifi'',
+      ''vpn'' ,''wi-fi''] }}'
   actions:
-    - action: light.turn_on
-      target:
-        entity_id: [light.tapo_strip, light.temu_strip]
-
+  - action: light.turn_on
+    target:
+      entity_id:
+      - light.living_room_tv_strip
 - id: lights_follow_phone_away
   alias: Lights off when phone leaves Wi-Fi
   triggers:
-    - trigger: state
-      entity_id: device_tracker.phone
-      to: not_home
+  - trigger: state
+    entity_id:
+    - sensor.armor_22_network_type
+    from:
+    - vpn
+    - wifi
+    to:
+    - cellular
+  conditions: []
   actions:
-    - action: light.turn_off
-      target:
-        entity_id: [light.tapo_strip, light.temu_strip]
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.living_room_tv_strip
