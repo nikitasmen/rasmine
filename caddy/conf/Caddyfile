@@ -1,8 +1,10 @@
 (sso) {
 	# park: the phone app can't send the SSO cookie. Only park's /login (where a device signs in
 	# and gets a token) goes through SSO; the rest of park checks that token itself (WhereIpark repo, backend/server.py).
+	# ha: the Companion app can't pass Google login either; Home Assistant's own login + 2FA protects it.
 	@protected {
 		not host auth.nikmen.duckdns.org
+		not host ha.nikmen.duckdns.org
 		not {
 			host park.nikmen.duckdns.org
 			not path /login

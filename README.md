@@ -38,7 +38,7 @@ across all subdomains.
 | Dockge    | `docker`                    | Docker                              | 5001      | `dockge/`          |
 | Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005      | `park/`            |
 | Syncthing | `sync`                      | Docker (host net)                   | 8384      | `syncthing/`       |
-| Home Asst | `ha`                        | Docker (host net)                   | 8123      | `homeassistant/`   |
+| Home Asst | `ha` (no SSO: own login+2FA) | Docker (host net)                  | 8123      | `homeassistant/`   |
 
 ### Phone photos
 
