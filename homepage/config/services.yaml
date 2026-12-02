@@ -15,6 +15,10 @@
           type: uptimekuma
           url: http://127.0.0.1:3001
           slug: "{{HOMEPAGE_VAR_KUMA_SLUG}}"
+    - Home Assistant:
+        icon: home-assistant.png
+        href: https://ha.nikmen.duckdns.org:8443
+        description: Lights and automations
 
 - Admin:
     - Pi-hole:

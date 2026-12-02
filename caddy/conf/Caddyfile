@@ -73,6 +73,7 @@
 	import svc docker 5001
 	import svc park 3005
 	import svc security 3006
+	import svc ha 8123
 
 	handle {
 		abort

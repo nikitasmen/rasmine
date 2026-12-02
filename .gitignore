@@ -7,3 +7,6 @@ lost+found/
 *.bak
 homepage/config/logs/
 docker/
+homeassistant/config/*
+!homeassistant/config/configuration.yaml
+!homeassistant/config/automations.yaml

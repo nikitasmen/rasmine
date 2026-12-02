@@ -1,0 +1,12 @@
+# Home Assistant: lights follow the phone (on when it joins the Wi-Fi, off when it leaves).
+# Web UI: ha.… via Caddy + SSO. Port 8123 is not opened in ufw, so the LAN can't skip SSO.
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    network_mode: host                 # device discovery (mDNS/broadcast) + ping the phone
+    environment:
+      TZ: Europe/Athens
+    volumes:
+      - ./config:/config               # only configuration.yaml + automations.yaml are in git

@@ -38,6 +38,7 @@ across all subdomains.
 | Dockge    | `docker`                    | Docker                              | 5001      | `dockge/`          |
 | Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005      | `park/`            |
 | Syncthing | `sync`                      | Docker (host net)                   | 8384      | `syncthing/`       |
+| Home Asst | `ha`                        | Docker (host net)                   | 8123      | `homeassistant/`   |
 
 ### Phone photos
 
@@ -47,6 +48,16 @@ Syncthing copies the phone's camera folder into `/srv/files/Photos/PhotoDump` (v
 2. Phone: share the camera folder as **Send Only**. Pi: accept it with path `/var/syncthing/PhotoDump`,
    type **Receive Only**, and in Advanced tick **Ignore Delete**, so clearing space on the
    phone doesn't delete the copies on the Pi.
+
+### Home Assistant (lights follow the phone)
+
+`homeassistant/config/automations.yaml` turns the LED strips on when the phone joins the
+Wi-Fi and off when it leaves. One-time setup at `ha.…:8443`:
+1. Pi-hole → DHCP → give the phone a static lease (and turn off "private/random MAC" for the home Wi-Fi on the phone).
+2. Add the **Ping (ICMP)** integration with that IP. In its options set *consider home* to ~180 s,
+   because phones sleep their Wi-Fi and would otherwise flicker the lights.
+3. Add **TP-Link Smart Home** (Tapo login) for the Tapo strip, and the matching integration for the second strip.
+4. Settings → Entities: rename the entity IDs to `device_tracker.phone`, `light.tapo_strip`, `light.temu_strip`.
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.
