@@ -1,5 +1,6 @@
 .env
 */.env
+keys/
 oauth2/emails.txt
 */data/
 files/
