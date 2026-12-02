@@ -30,6 +30,10 @@
         icon: dockge.png
         href: https://docker.nikmen.duckdns.org:8443
         description: Start, stop, update and edit the Docker services
+    - Security:
+        icon: crowdsec.png
+        href: https://security.nikmen.duckdns.org:8443
+        description: Blocked attackers, alerts and bans from CrowdSec
     - Router:
         icon: mdi-router-wireless-#cad3f5
         href: http://192.168.2.1
