@@ -52,7 +52,9 @@ Syncthing copies the phone's camera folder into `/srv/files/Photos/PhotoDump` (v
 ### Home Assistant (lights follow the phone)
 
 `homeassistant/config/automations.yaml` turns the LED strips on when the phone joins the
-Wi-Fi and off when it leaves. One-time setup at `ha.…:8443`:
+Wi-Fi and off when it leaves. Reverse-proxy trust (Caddy = `127.0.0.1`, `::1`) lives in
+Settings → System → Network, not in git; on a fresh install set it there, otherwise every request through Caddy gets 400.
+One-time setup at `ha.…:8443`:
 1. Pi-hole → DHCP → give the phone a static lease (and turn off "private/random MAC" for the home Wi-Fi on the phone).
 2. Add the **Ping (ICMP)** integration with that IP. In its options set *consider home* to ~180 s,
    because phones sleep their Wi-Fi and would otherwise flicker the lights.
