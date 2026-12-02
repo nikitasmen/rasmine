@@ -13,5 +13,4 @@ services:
       HOMEPAGE_ALLOWED_HOSTS: "*"      # safe: localhost-only, Caddy + SSO in front
     volumes:
       - ./config:/app/config
-      - /usr:/mnt/sd:ro                # any SD-card dir; container / is on the HDD (docker data-root)
-      - /srv:/mnt/hdd:ro
+      - /usr:/mnt/sd:ro                # any SD-card dir; /app/config is on the HDD (no /srv mount: it holds every .env)

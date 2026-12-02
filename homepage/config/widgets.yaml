@@ -11,4 +11,4 @@
     disk: /mnt/sd
 - resources:
     label: Hard drive
-    disk: /mnt/hdd
+    disk: /app/config              # ./config lives on the HDD
