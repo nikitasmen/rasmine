@@ -13,8 +13,13 @@
 	forward_auth @protected 127.0.0.1:4180 {
 		uri /oauth2/auth
 		@login status 401
+		# Not logged in: show the public landing page in place; its button starts SSO back to this URL.
 		handle_response @login {
-			redir * https://auth.nikmen.duckdns.org:8443/oauth2/start?rd={scheme}://{hostport}{uri}
+			root * /etc/caddy/landing
+			rewrite * /index.html
+			file_server {
+				status 401
+			}
 		}
 	}
 }

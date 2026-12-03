@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nikitas Menounos</title>
+<meta name="description" content="QA automation engineer and electronic engineering student in Chania, Greece.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* man nikmen: the page as a manual page */
+  :root { --bg:#24273a; --text:#cad3f5; --dim:#8087a2; --blue:#8aadf4; --green:#a6da95; --peach:#f5a97f; --bar:#1e2030; }
+  @media (prefers-color-scheme: light) { :root { --bg:#eff1f5; --text:#4c4f69; --dim:#8c8fa1; --blue:#1e66f5; --green:#40a02b; --peach:#fe640b; --bar:#e6e9ef; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.7 "JetBrains Mono", ui-monospace, monospace; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .page { max-width: 80ch; margin: 0 auto; padding: 2rem 16px 3rem; }
+
+  .prompt { margin: 0 0 2.5rem; color: var(--dim); }
+  .prompt .ps { color: var(--green); }
+  .prompt b { color: var(--text); font-weight: 400; }
+  .prompt .out { display: block; margin-top: .25rem; }
+  .prompt strong { color: var(--peach); font-weight: 700; }
+  .signin { color: var(--bg); background: var(--green); padding: .1rem .6rem; text-decoration: none; font-weight: 700; white-space: nowrap; }
+  .signin:hover { background: var(--blue); }
+
+  .head { display: flex; justify-content: space-between; gap: 1rem; color: var(--dim); }
+  .head span:nth-child(2) { text-align: center; }
+  h2 { margin: 1.75rem 0 .25rem; font-size: 1em; font-weight: 700; color: var(--text); }
+  section > p, dl { margin: 0 0 0 7ch; }
+  section > p + p { margin-top: .9rem; }
+  b { font-weight: 700; }
+  i { color: var(--peach); font-style: italic; }
+  dt { margin-top: .9rem; }
+  dt a { font-weight: 700; }
+  dd { margin: 0 0 0 7ch; color: var(--dim); }
+  .see a { margin-right: 1.5ch; }
+  .foot { display: flex; justify-content: space-between; margin-top: 3rem; color: var(--dim); }
+
+  @media (max-width: 600px) {
+    section > p, dl { margin-left: 2ch; }
+    dd { margin-left: 2ch; }
+    .head span:nth-child(2) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="prompt"><span class="ps">~ $</span> <b>man nikmen</b>
+    <span class="out"><span id="why">The apps on this server are private.</span> <a class="signin" id="signin" href="https://auth.nikmen.duckdns.org:8443/oauth2/start">Sign in with Google</a></span>
+  </p>
+
+  <div class="head"><span>NIKMEN(1)</span><span>User Commands</span><span>NIKMEN(1)</span></div>
+
+  <main>
+    <section>
+      <h2>NAME</h2>
+      <p><b>nikmen</b> - Nikitas Menounos, QA automation engineer</p>
+    </section>
+
+    <section>
+      <h2>SYNOPSIS</h2>
+      <p><b>nikmen</b> [<b>--work</b> <a href="https://www.learnworlds.com/">LearnWorlds</a>] [<b>--study</b> <a href="https://ee.hmu.gr/en/home/">HMU</a>] [<b>--from</b> <i>Chania, Greece</i>]</p>
+    </section>
+
+    <section>
+      <h2>DESCRIPTION</h2>
+      <p>QA automation engineer at LearnWorlds and electronic engineering student at HMU, based in Chania, Greece.</p>
+      <p>I like systems I can trust and understand end to end. My desktop is one NixOS flake, a Raspberry Pi runs DNS, files and lights for the house, and my passwords sync through an ESP32 that only ever sees ciphertext. At work I break things on purpose with Playwright.</p>
+    </section>
+
+    <section>
+      <h2>PROJECTS</h2>
+      <dl>
+        <dt><a href="https://github.com/nikitasmen/WhereIpark">where-i-park</a> <i>(Kotlin, Jetpack Compose)</i></dt>
+        <dd>Android app that remembers where you left the car. Saves the spot when the phone drops the car's Bluetooth and syncs it to this Pi.</dd>
+        <dt><a href="https://github.com/nikitasmen/password-manager-">password-manager</a> <i>(C++17, ESP32)</i></dt>
+        <dd>Desktop and terminal vault that syncs to a small ESP32 box at home. Encryption happens on your devices, so the box holds ciphertext only.</dd>
+        <dt><a href="https://github.com/nikitasmen/Nixmod">nixmod</a> <i>(Nix, Hyprland)</i></dt>
+        <dd>My whole NixOS and Hyprland desktop as a single flake, every dotfile included. These colours come from it.</dd>
+        <dt><a href="https://github.com/nikitasmen/E-Lib">e-lib</a> <i>(PHP, MongoDB)</i></dt>
+        <dd>Digital library web app for the Hellenic Mediterranean University: search, read and manage PDFs.</dd>
+        <dt><a href="https://github.com/nikitasmen/rasmine">rasmine</a> <i>(Docker, Caddy, Pi-hole)</i></dt>
+        <dd>A Raspberry Pi behind Caddy and Google sign-in, running Pi-hole, Home Assistant, file sync and the page you're reading.</dd>
+      </dl>
+    </section>
+
+    <section class="see">
+      <h2>SEE ALSO</h2>
+      <p><a href="https://github.com/nikitasmen">github(1)</a> <a href="https://www.linkedin.com/in/nikmenou">linkedin(1)</a> <a href="mailto:menounosnikitas@gmail.com">mail(1)</a></p>
+    </section>
+  </main>
+
+  <div class="foot"><span>Raspberry Pi, Chania</span><span>NIKMEN(1)</span></div>
+</div>
+<script>
+  document.getElementById('signin').href += '?rd=' + encodeURIComponent(location.href);
+  var app = location.hostname.split('.')[0];
+  if (/\./.test(location.hostname) && app !== 'nikmen') {
+    var w = document.getElementById('why'), s = document.createElement('strong');
+    w.textContent = ' is private. Invited?'; s.textContent = app; w.prepend(s);
+  }
+</script>
+</body>
+</html>
