@@ -8,158 +8,101 @@
 <meta name="description" content="QA automation engineer and electronic engineering student in Chania, Greece.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  /* Catppuccin Latte (light) / Macchiato (dark), the same palette as the desktop */
-  :root {
-    --base: #eff1f5; --mantle: #e6e9ef; --surface: #ccd0da;
-    --text: #4c4f69; --subtext: #6c6f85;
-    --mauve: #8839ef; --green: #40a02b;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --base: #24273a; --mantle: #1e2030; --surface: #363a4f;
-      --text: #cad3f5; --subtext: #a5adcb;
-      --mauve: #c6a0f6; --green: #a6da95;
-    }
-  }
+  /* man nikmen: the page as a manual page */
+  :root { --bg:#24273a; --text:#cad3f5; --dim:#8087a2; --blue:#8aadf4; --green:#a6da95; --peach:#f5a97f; --bar:#1e2030; }
+  @media (prefers-color-scheme: light) { :root { --bg:#eff1f5; --text:#4c4f69; --dim:#8c8fa1; --blue:#1e66f5; --green:#40a02b; --peach:#fe640b; --bar:#e6e9ef; } }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body {
-    background: var(--base);
-    color: var(--text);
-    font: 400 17px/1.6 Archivo, system-ui, sans-serif;
-  }
-  a { color: inherit; text-decoration-color: var(--mauve); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-  a:hover { color: var(--mauve); }
-  a:focus-visible { outline: 2px solid var(--mauve); outline-offset: 3px; border-radius: 2px; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.7 "JetBrains Mono", ui-monospace, monospace; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .page { max-width: 80ch; margin: 0 auto; padding: 2rem 16px 3rem; }
 
-  /* gate bar: why you're here + the way in */
-  .gate {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem;
-    padding: .75rem max(16px, calc((100vw - 40rem) / 2));
-    background: var(--mantle);
-    border-bottom: 1px solid var(--surface);
-    font-size: .925rem;
-    color: var(--subtext);
-  }
-  .gate strong { color: var(--text); font-weight: 600; }
-  .signin {
-    display: inline-flex; align-items: center; gap: .55rem;
-    padding: .45rem .95rem .45rem .5rem;
-    border-radius: 999px;
-    background: var(--text); color: var(--base);
-    font-weight: 600; text-decoration: none;
-  }
-  .signin:hover { color: var(--base); background: var(--mauve); }
-  .signin svg { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: #fff; }
+  .prompt { margin: 0 0 2.5rem; color: var(--dim); }
+  .prompt .ps { color: var(--green); }
+  .prompt b { color: var(--text); font-weight: 400; }
+  .prompt .out { display: block; margin-top: .25rem; }
+  .prompt strong { color: var(--peach); font-weight: 700; }
+  .signin { color: var(--bg); background: var(--green); padding: .1rem .6rem; text-decoration: none; font-weight: 700; white-space: nowrap; }
+  .signin:hover { background: var(--blue); }
 
-  main { max-width: 40rem; margin: 0 auto; padding: clamp(3rem, 10vh, 6rem) 16px 4rem; }
+  .head { display: flex; justify-content: space-between; gap: 1rem; color: var(--dim); }
+  .head span:nth-child(2) { text-align: center; }
+  h2 { margin: 1.75rem 0 .25rem; font-size: 1em; font-weight: 700; color: var(--text); }
+  section > p, dl { margin: 0 0 0 7ch; }
+  section > p + p { margin-top: .9rem; }
+  b { font-weight: 700; }
+  i { color: var(--peach); font-style: italic; }
+  dt { margin-top: .9rem; }
+  dt a { font-weight: 700; }
+  dd { margin: 0 0 0 7ch; color: var(--dim); }
+  .see a { margin-right: 1.5ch; }
+  .foot { display: flex; justify-content: space-between; margin-top: 3rem; color: var(--dim); }
 
-  h1 {
-    margin: 0 0 1.25rem;
-    font-size: clamp(3.5rem, 16vw, 6.5rem);
-    line-height: .86;
-    font-weight: 800;
-    font-variation-settings: "wdth" 62;
-    letter-spacing: -.01em;
-  }
-  .lede { margin: 0 0 1rem; font-size: 1.2rem; line-height: 1.5; }
-  .lede + p { margin: 0; color: var(--subtext); max-width: 34rem; }
-
-  h2 { margin: 3.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: var(--mauve); }
-
-  /* projects as a passing test run */
-  .runs { list-style: none; margin: 0; padding: 0; }
-  .runs li {
-    display: grid; grid-template-columns: 1.5rem 1fr; column-gap: .5rem;
-    padding: .8rem 0;
-    border-top: 1px solid var(--surface);
-  }
-  .runs li:last-child { border-bottom: 1px solid var(--surface); }
-  .tick { color: var(--green); font-weight: 800; line-height: 1.6; }
-  .runs a { font-weight: 600; }
-  .runs p { margin: .1rem 0 0; color: var(--subtext); font-size: .95rem; }
-  .runs .stack { color: var(--text); opacity: .7; font-size: .85rem; font-variation-settings: "wdth" 85; white-space: nowrap; }
-  .summary { margin: .75rem 0 0; font-size: .9rem; color: var(--subtext); }
-  .summary span { color: var(--green); font-weight: 600; }
-
-  .contact { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin: 0; padding: 0; list-style: none; }
-
-  footer { margin-top: 4rem; font-size: .85rem; color: var(--subtext); }
-
-  /* the one moment: checks pass one after another on load */
-  @media (prefers-reduced-motion: no-preference) {
-    .tick { animation: pass .25s ease-out both; }
-    .runs li:nth-child(1) .tick { animation-delay: .25s; }
-    .runs li:nth-child(2) .tick { animation-delay: .4s; }
-    .runs li:nth-child(3) .tick { animation-delay: .55s; }
-    .runs li:nth-child(4) .tick { animation-delay: .7s; }
-    .runs li:nth-child(5) .tick { animation-delay: .85s; }
-    .runs li:nth-child(6) .tick { animation-delay: 1s; }
-    .summary span { animation: pass .25s ease-out 1.15s both; }
-    @keyframes pass { from { opacity: 0; transform: scale(.4); } }
+  @media (max-width: 600px) {
+    section > p, dl { margin-left: 2ch; }
+    dd { margin-left: 2ch; }
+    .head span:nth-child(2) { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="gate">
-  <span id="why">The apps on this server are private.</span>
-  <a class="signin" id="signin" href="https://auth.nikmen.duckdns.org:8443/oauth2/start">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
-    Sign in with Google
-  </a>
+<div class="page">
+  <p class="prompt"><span class="ps">~ $</span> <b>man nikmen</b>
+    <span class="out"><span id="why">The apps on this server are private.</span> <a class="signin" id="signin" href="https://auth.nikmen.duckdns.org:8443/oauth2/start">Sign in with Google</a></span>
+  </p>
+
+  <div class="head"><span>NIKMEN(1)</span><span>User Commands</span><span>NIKMEN(1)</span></div>
+
+  <main>
+    <section>
+      <h2>NAME</h2>
+      <p><b>nikmen</b> - Nikitas Menounos, QA automation engineer</p>
+    </section>
+
+    <section>
+      <h2>SYNOPSIS</h2>
+      <p><b>nikmen</b> [<b>--work</b> <a href="https://www.learnworlds.com/">LearnWorlds</a>] [<b>--study</b> <a href="https://ee.hmu.gr/en/home/">HMU</a>] [<b>--from</b> <i>Chania, Greece</i>]</p>
+    </section>
+
+    <section>
+      <h2>DESCRIPTION</h2>
+      <p>QA automation engineer at LearnWorlds and electronic engineering student at HMU, based in Chania, Greece.</p>
+      <p>I like systems I can trust and understand end to end. My desktop is one NixOS flake, a Raspberry Pi runs DNS, files and lights for the house, and my passwords sync through an ESP32 that only ever sees ciphertext. At work I break things on purpose with Playwright.</p>
+    </section>
+
+    <section>
+      <h2>PROJECTS</h2>
+      <dl>
+        <dt><a href="https://github.com/nikitasmen/WhereIpark">where-i-park</a> <i>(Kotlin, Jetpack Compose)</i></dt>
+        <dd>Android app that remembers where you left the car. Saves the spot when the phone drops the car's Bluetooth and syncs it to this Pi.</dd>
+        <dt><a href="https://github.com/nikitasmen/password-manager-">password-manager</a> <i>(C++17, ESP32)</i></dt>
+        <dd>Desktop and terminal vault that syncs to a small ESP32 box at home. Encryption happens on your devices, so the box holds ciphertext only.</dd>
+        <dt><a href="https://github.com/nikitasmen/Nixmod">nixmod</a> <i>(Nix, Hyprland)</i></dt>
+        <dd>My whole NixOS and Hyprland desktop as a single flake, every dotfile included. These colours come from it.</dd>
+        <dt><a href="https://github.com/nikitasmen/E-Lib">e-lib</a> <i>(PHP, MongoDB)</i></dt>
+        <dd>Digital library web app for the Hellenic Mediterranean University: search, read and manage PDFs.</dd>
+        <dt><a href="https://github.com/nikitasmen/rasmine">rasmine</a> <i>(Docker, Caddy, Pi-hole)</i></dt>
+        <dd>A Raspberry Pi behind Caddy and Google sign-in, running Pi-hole, Home Assistant, file sync and the page you're reading.</dd>
+      </dl>
+    </section>
+
+    <section class="see">
+      <h2>SEE ALSO</h2>
+      <p><a href="https://github.com/nikitasmen">github(1)</a> <a href="https://www.linkedin.com/in/nikmenou">linkedin(1)</a> <a href="mailto:menounosnikitas@gmail.com">mail(1)</a></p>
+    </section>
+  </main>
+
+  <div class="foot"><span>Raspberry Pi, Chania</span><span>NIKMEN(1)</span></div>
 </div>
-
-<main>
-  <h1>Nikitas<br>Menounos</h1>
-  <p class="lede">QA automation engineer at <a href="https://www.learnworlds.com/">LearnWorlds</a> and electronic engineering student at <a href="https://ee.hmu.gr/en/home/">HMU</a>, based in Chania, Greece.</p>
-  <p>I like systems I can trust and understand end to end. My desktop is one NixOS flake, a Raspberry Pi runs DNS, files and lights for the house, and my passwords sync through an ESP32 that only ever sees ciphertext. At work I break things on purpose with Playwright.</p>
-
-  <h2>Things I've built</h2>
-  <ul class="runs">
-    <li><span class="tick" aria-hidden="true">✓</span><div>
-      <a href="https://github.com/nikitasmen/WhereIpark">Where I Park</a>
-      <p>Android app that remembers where you left the car. Saves the spot when the phone drops the car's Bluetooth and syncs it to this Pi. <span class="stack">Kotlin, Jetpack Compose</span></p>
-    </div></li>
-    <li><span class="tick" aria-hidden="true">✓</span><div>
-      <a href="https://github.com/nikitasmen/password-manager-">Password manager</a>
-      <p>Desktop and terminal vault that syncs to a small ESP32 box at home. Encryption happens on your devices, so the box holds ciphertext only. <span class="stack">C++17, ESP32</span></p>
-    </div></li>
-    <li><span class="tick" aria-hidden="true">✓</span><div>
-      <a href="https://github.com/nikitasmen/Nixmod">NixMod</a>
-      <p>My whole NixOS and Hyprland desktop as a single flake, every dotfile included. These colours come from it. <span class="stack">Nix, Hyprland</span></p>
-    </div></li>
-    <li><span class="tick" aria-hidden="true">✓</span><div>
-      <a href="https://github.com/nikitasmen/E-Lib">E-Lib</a>
-      <p>Digital library web app for the Hellenic Mediterranean University: search, read and manage PDFs. <span class="stack">PHP, MongoDB</span></p>
-    </div></li>
-    <li><span class="tick" aria-hidden="true">✓</span><div>
-      <strong>This server</strong>
-      <p>A Raspberry Pi behind Caddy and Google sign-in, running Pi-hole, Home Assistant, file sync and the page you're reading. <span class="stack">Docker, Caddy, Pi-hole</span></p>
-    </div></li>
-  </ul>
-  <p class="summary"><span>5 passed</span>, 0 failed</p>
-
-  <h2>Get in touch</h2>
-  <ul class="contact">
-    <li><a href="https://github.com/nikitasmen">GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/nikmenou">LinkedIn</a></li>
-    <li><a href="mailto:menounosnikitas@gmail.com">menounosnikitas@gmail.com</a></li>
-  </ul>
-
-  <footer>Served from a Raspberry Pi in Chania.</footer>
-</main>
 <script>
-  // After login, return to the page the visitor actually asked for.
   document.getElementById('signin').href += '?rd=' + encodeURIComponent(location.href);
   var app = location.hostname.split('.')[0];
-  if (app && app !== 'nikmen' && app !== 'localhost') {
-    var why = document.getElementById('why');
-    why.textContent = ' is private. Invited? Sign in to continue.';
-    var s = document.createElement('strong');
-    s.textContent = app;
-    why.prepend(s);
+  if (/\./.test(location.hostname) && app !== 'nikmen') {
+    var w = document.getElementById('why'), s = document.createElement('strong');
+    w.textContent = ' is private. Invited?'; s.textContent = app; w.prepend(s);
   }
 </script>
 </body>
