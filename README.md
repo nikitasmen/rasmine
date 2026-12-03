@@ -17,7 +17,7 @@ browser ──► https://files.nikmen.duckdns.org:8443
 Caddy (host network, :443 + :8443, wildcard TLS via DuckDNS DNS challenge)
    │
    ├─ forward_auth ──► oauth2-proxy :4180 ── not logged in? → Google login
-   │                   (only emails in oauth2/emails.txt are allowed)
+   │                   (only emails in oauth2/emails.txt; admin = ADMIN_EMAILS in caddy/.env)
    ▼
 service on localhost:<port>
 ```
@@ -127,9 +127,13 @@ docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfi
 
 ## Access control
 
-- Allowed users: one email per line in `oauth2/emails.txt`, then
-  `cd /srv/oauth2 && docker compose up -d --force-recreate`.
-- Never add `--email-domain=*` to oauth2-proxy — that admits any Google account.
+- Who may log in: one email per line in `oauth2/emails.txt` (admins + invited guests), then
+  `cd /srv/oauth2 && docker compose up -d --force-recreate`. Never add `--email-domain=*`.
+- Guests (in `emails.txt` only) can open Filebrowser share links (`files.…/public/*`), nothing else.
+- Admins: also in `ADMIN_EMAILS=a@gmail.com,b@gmail.com` in `caddy/.env`, then
+  `cd /srv/caddy && docker compose up -d --force-recreate` (env is read at start).
+  Checked by Caddy's `forward_auth ... ?allowed_emails=` in the `(sso)` block; fails closed if empty.
+- Who came in: `docker logs oauth2-proxy` (email + IP per request).
 - Secrets live in `oauth2/.env`, `caddy/.env` and `homepage/.env` (`chmod 600`).
   `homepage/.env` holds `HOMEPAGE_VAR_PIHOLE_KEY` (Pi-hole app password) and
   `HOMEPAGE_VAR_KUMA_SLUG` (slug of an Uptime Kuma status page). After editing a

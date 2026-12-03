@@ -9,9 +9,22 @@
 			host park.nikmen.duckdns.org
 			not path /login
 		}
+		# files share links: any logged-in user (admin or guest), see @share below.
+		not {
+			host files.nikmen.duckdns.org
+			path /public/*
+		}
 	}
+	# Login: only emails in oauth2/emails.txt (admins + invited guests); oauth2-proxy logs email + IP.
+	# Admin = email listed in ADMIN_EMAILS (caddy/.env, comma-separated); guests get 403 here.
+	# Fails closed: an empty allowed_emails means "no check" (every Google account = admin), so the
+	# list always starts with nobody@invalid; with ADMIN_EMAILS unset/empty, nobody is admin.
 	forward_auth @protected 127.0.0.1:4180 {
-		uri /oauth2/auth
+		uri /oauth2/auth?allowed_emails=nobody@invalid,{$ADMIN_EMAILS}
+		@denied status 403
+		handle_response @denied {
+			respond "This account has no access here." 403
+		}
 		@login status 401
 		# Not logged in: show the public landing page in place; its button starts SSO back to this URL.
 		handle_response @login {
@@ -20,6 +33,20 @@
 			file_server {
 				status 401
 			}
+		}
+	}
+
+	# Filebrowser share links: any logged-in user (admin or guest). Not logged in: straight to Google, then back.
+	# ponytail: whole /public/* prefix, narrow to the exact share routes once seen in the browser.
+	@share {
+		host files.nikmen.duckdns.org
+		path /public/*
+	}
+	forward_auth @share 127.0.0.1:4180 {
+		uri /oauth2/auth
+		@login status 401
+		handle_response @login {
+			redir https://auth.nikmen.duckdns.org:8443/oauth2/start?rd=https://{http.request.hostport}{http.request.uri}
 		}
 	}
 }

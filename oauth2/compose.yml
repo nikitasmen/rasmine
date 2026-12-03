@@ -10,6 +10,8 @@ services:
       - ./emails.txt:/emails.txt:ro
     command:
       - --provider=google
+      # Who may log in at all: admins + invited guests, one per line. Strangers are refused here.
+      # Who is admin is decided per request by Caddy (ADMIN_EMAILS, see caddy/conf/Caddyfile).
       - --authenticated-emails-file=/emails.txt
       - --cookie-domain=.nikmen.duckdns.org
       - --whitelist-domain=.nikmen.duckdns.org:*
