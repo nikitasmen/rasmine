@@ -6,6 +6,7 @@ services:
     container_name: homeassistant
     restart: unless-stopped
     network_mode: host                 # device discovery (mDNS/broadcast) + ping the phone
+    cap_add: [NET_ADMIN, NET_RAW]      # full Bluetooth access (else HA runs it in "degraded mode")
     environment:
       TZ: Europe/Athens
     volumes:
