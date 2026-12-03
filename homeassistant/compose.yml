@@ -10,3 +10,4 @@ services:
       TZ: Europe/Athens
     volumes:
       - ./config:/config               # only configuration.yaml + automations.yaml are in git
+      - /run/dbus:/run/dbus:ro         # host Bluetooth (BlueZ) for the BJ_LED strip
