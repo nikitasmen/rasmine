@@ -4,137 +4,166 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>nikmen — home server</title>
+<title>Nikitas Menounos</title>
+<meta name="description" content="QA automation engineer and electronic engineering student in Chania, Greece.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
+  /* Catppuccin Latte (light) / Macchiato (dark), the same palette as the desktop */
   :root {
-    --wall: #e9edf0;       /* whitewash, cool not cream */
-    --wall-shade: #dfe4e8;
-    --ink: #1c2633;
-    --muted: #536173;
-    --cobalt: #1d4c9c;     /* enamel sign blue */
-    --cobalt-deep: #163b7a;
-    --enamel: #f7f8f6;
+    --base: #eff1f5; --mantle: #e6e9ef; --surface: #ccd0da;
+    --text: #4c4f69; --subtext: #6c6f85;
+    --mauve: #8839ef; --green: #40a02b;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --wall: #151a21;
-      --wall-shade: #1b222b;
-      --ink: #e4e9ef;
-      --muted: #9aa7b6;
-      --cobalt: #2a5cb3;
-      --cobalt-deep: #20498f;
-      --enamel: #eef1f4;
+      --base: #24273a; --mantle: #1e2030; --surface: #363a4f;
+      --text: #cad3f5; --subtext: #a5adcb;
+      --mauve: #c6a0f6; --green: #a6da95;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 48px 16px;
-    background:
-      radial-gradient(120% 80% at 50% 0%, var(--wall) 40%, var(--wall-shade) 100%);
-    background-color: var(--wall);
-    color: var(--ink);
-    font: 400 17px/1.55 Archivo, system-ui, sans-serif;
-    font-variation-settings: "wdth" 100;
+    background: var(--base);
+    color: var(--text);
+    font: 400 17px/1.6 Archivo, system-ui, sans-serif;
   }
-  main { width: 100%; max-width: 30rem; text-align: center; }
+  a { color: inherit; text-decoration-color: var(--mauve); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  a:hover { color: var(--mauve); }
+  a:focus-visible { outline: 2px solid var(--mauve); outline-offset: 3px; border-radius: 2px; }
 
-  /* the one bold thing: an enamel house plate */
-  .plate {
-    position: relative;
-    margin: 0 auto 2.5rem;
-    max-width: 22rem;
-    padding: 1.6rem 1.5rem 1.4rem;
-    border-radius: 18px;
-    background: var(--cobalt);
-    color: var(--enamel);
-    box-shadow:
-      inset 0 0 0 7px var(--cobalt),
-      inset 0 0 0 10px var(--enamel),
-      inset 0 2px 0 12px rgba(255,255,255,.08),
-      0 1px 0 var(--cobalt-deep),
-      0 14px 30px -12px rgba(22,59,122,.45);
+  /* gate bar: why you're here + the way in */
+  .gate {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem;
+    padding: .75rem max(16px, calc((100vw - 40rem) / 2));
+    background: var(--mantle);
+    border-bottom: 1px solid var(--surface);
+    font-size: .925rem;
+    color: var(--subtext);
   }
-  .plate::before, .plate::after {          /* screw heads */
-    content: "";
-    position: absolute; top: 50%;
-    width: 9px; height: 9px; margin-top: -4.5px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fff 0 20%, #b9c2cc 60%, #7d8894);
+  .gate strong { color: var(--text); font-weight: 600; }
+  .signin {
+    display: inline-flex; align-items: center; gap: .55rem;
+    padding: .45rem .95rem .45rem .5rem;
+    border-radius: 999px;
+    background: var(--text); color: var(--base);
+    font-weight: 600; text-decoration: none;
   }
-  .plate::before { left: 20px; }
-  .plate::after  { right: 20px; }
-  .plate h1 {
-    margin: 0;
-    font-size: clamp(3.4rem, 15vw, 4.75rem);
-    line-height: .9;
+  .signin:hover { color: var(--base); background: var(--mauve); }
+  .signin svg { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: #fff; }
+
+  main { max-width: 40rem; margin: 0 auto; padding: clamp(3rem, 10vh, 6rem) 16px 4rem; }
+
+  h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(3.5rem, 16vw, 6.5rem);
+    line-height: .86;
     font-weight: 800;
     font-variation-settings: "wdth" 62;
-    letter-spacing: .01em;
+    letter-spacing: -.01em;
   }
-  .plate p {
-    margin: .55rem 0 0;
-    font-size: .95rem;
-    font-variation-settings: "wdth" 110;
-    opacity: .9;
+  .lede { margin: 0 0 1rem; font-size: 1.2rem; line-height: 1.5; }
+  .lede + p { margin: 0; color: var(--subtext); max-width: 34rem; }
+
+  h2 { margin: 3.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: var(--mauve); }
+
+  /* projects as a passing test run */
+  .runs { list-style: none; margin: 0; padding: 0; }
+  .runs li {
+    display: grid; grid-template-columns: 1.5rem 1fr; column-gap: .5rem;
+    padding: .8rem 0;
+    border-top: 1px solid var(--surface);
   }
+  .runs li:last-child { border-bottom: 1px solid var(--surface); }
+  .tick { color: var(--green); font-weight: 800; line-height: 1.6; }
+  .runs a { font-weight: 600; }
+  .runs p { margin: .1rem 0 0; color: var(--subtext); font-size: .95rem; }
+  .runs .stack { color: var(--text); opacity: .7; font-size: .85rem; font-variation-settings: "wdth" 85; white-space: nowrap; }
+  .summary { margin: .75rem 0 0; font-size: .9rem; color: var(--subtext); }
+  .summary span { color: var(--green); font-weight: 600; }
 
-  .lede { margin: 0 0 .5rem; font-size: 1.15rem; font-weight: 600; }
-  .body { margin: 0 auto 2rem; max-width: 26rem; color: var(--muted); text-wrap: pretty; }
-  .body strong { color: var(--ink); font-weight: 600; }
+  .contact { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin: 0; padding: 0; list-style: none; }
 
-  .signin {
-    display: inline-flex; align-items: center; gap: .7rem;
-    padding: .85rem 1.4rem;
-    border-radius: 999px;
-    background: var(--cobalt);
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background-color .15s, transform .1s;
+  footer { margin-top: 4rem; font-size: .85rem; color: var(--subtext); }
+
+  /* the one moment: checks pass one after another on load */
+  @media (prefers-reduced-motion: no-preference) {
+    .tick { animation: pass .25s ease-out both; }
+    .runs li:nth-child(1) .tick { animation-delay: .25s; }
+    .runs li:nth-child(2) .tick { animation-delay: .4s; }
+    .runs li:nth-child(3) .tick { animation-delay: .55s; }
+    .runs li:nth-child(4) .tick { animation-delay: .7s; }
+    .runs li:nth-child(5) .tick { animation-delay: .85s; }
+    .runs li:nth-child(6) .tick { animation-delay: 1s; }
+    .summary span { animation: pass .25s ease-out 1.15s both; }
+    @keyframes pass { from { opacity: 0; transform: scale(.4); } }
   }
-  .signin:hover { background: var(--cobalt-deep); }
-  .signin:active { transform: translateY(1px); }
-  .signin:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .signin svg { width: 20px; height: 20px; background: #fff; border-radius: 50%; padding: 2px; }
-
-  .note { margin: 1.75rem 0 0; font-size: .875rem; color: var(--muted); }
-
-  @media (prefers-reduced-motion: reduce) { .signin { transition: none; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="plate">
-    <h1>nikmen</h1>
-    <p>a home server on a Raspberry Pi</p>
-  </div>
-
-  <p class="lede">This door is locked.</p>
-  <p class="body" id="why">The apps here are private, for family and friends on the guest list. Sign in with the Google account you were invited with and you'll go straight through.</p>
-
+<div class="gate">
+  <span id="why">The apps on this server are private.</span>
   <a class="signin" id="signin" href="https://auth.nikmen.duckdns.org:8443/oauth2/start">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
     Sign in with Google
   </a>
+</div>
 
-  <p class="note">Not on the list? Ask the owner to add your email.</p>
+<main>
+  <h1>Nikitas<br>Menounos</h1>
+  <p class="lede">QA automation engineer at <a href="https://www.learnworlds.com/">LearnWorlds</a> and electronic engineering student at <a href="https://ee.hmu.gr/en/home/">HMU</a>, based in Chania, Greece.</p>
+  <p>I like systems I can trust and understand end to end. My desktop is one NixOS flake, a Raspberry Pi runs DNS, files and lights for the house, and my passwords sync through an ESP32 that only ever sees ciphertext. At work I break things on purpose with Playwright, k6 and Artillery.</p>
+
+  <h2>Things I've built</h2>
+  <ul class="runs">
+    <li><span class="tick" aria-hidden="true">✓</span><div>
+      <a href="https://github.com/nikitasmen/WhereIpark">Where I Park</a>
+      <p>Android app that remembers where you left the car. Saves the spot when the phone drops the car's Bluetooth and syncs it to this Pi. <span class="stack">Kotlin, Jetpack Compose</span></p>
+    </div></li>
+    <li><span class="tick" aria-hidden="true">✓</span><div>
+      <a href="https://github.com/nikitasmen/password-manager-">Password manager</a>
+      <p>Desktop and terminal vault that syncs to a small ESP32 box at home. Encryption happens on your devices, so the box holds ciphertext only. <span class="stack">C++17, ESP32</span></p>
+    </div></li>
+    <li><span class="tick" aria-hidden="true">✓</span><div>
+      <a href="https://github.com/nikitasmen/Nixmod">NixMod</a>
+      <p>My whole NixOS and Hyprland desktop as a single flake, every dotfile included. These colours come from it. <span class="stack">Nix, Hyprland</span></p>
+    </div></li>
+    <li><span class="tick" aria-hidden="true">✓</span><div>
+      <a href="https://github.com/nikitasmen/UnixKit">UnixKit</a>
+      <p>Small Bash scripts for the Linux chores I got tired of doing by hand. <span class="stack">Bash</span></p>
+    </div></li>
+    <li><span class="tick" aria-hidden="true">✓</span><div>
+      <a href="https://github.com/nikitasmen/E-Lib">E-Lib</a>
+      <p>Digital library web app for the Hellenic Mediterranean University: search, read and manage PDFs. <span class="stack">PHP, MongoDB</span></p>
+    </div></li>
+    <li><span class="tick" aria-hidden="true">✓</span><div>
+      <strong>This server</strong>
+      <p>A Raspberry Pi behind Caddy and Google sign-in, running Pi-hole, Home Assistant, file sync and the page you're reading. <span class="stack">Docker, Caddy, Pi-hole</span></p>
+    </div></li>
+  </ul>
+  <p class="summary"><span>6 passed</span>, 0 failed</p>
+
+  <h2>Get in touch</h2>
+  <ul class="contact">
+    <li><a href="https://github.com/nikitasmen">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/nikmenou">LinkedIn</a></li>
+    <li><a href="mailto:menounosnikitas@gmail.com">menounosnikitas@gmail.com</a></li>
+  </ul>
+
+  <footer>Served from a Raspberry Pi in Chania.</footer>
 </main>
 <script>
-  // Return to the page the visitor actually asked for after login.
-  var here = location.href;
-  document.getElementById('signin').href += '?rd=' + encodeURIComponent(here);
+  // After login, return to the page the visitor actually asked for.
+  document.getElementById('signin').href += '?rd=' + encodeURIComponent(location.href);
   var app = location.hostname.split('.')[0];
   if (app && app !== 'nikmen' && app !== 'localhost') {
     var why = document.getElementById('why');
-    why.insertAdjacentHTML('afterbegin', 'You asked for <strong></strong>. ');
-    why.querySelector('strong').textContent = app;
+    why.textContent = ' is private. Invited? Sign in to continue.';
+    var s = document.createElement('strong');
+    s.textContent = app;
+    why.prepend(s);
   }
 </script>
 </body>
