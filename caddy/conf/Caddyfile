@@ -23,7 +23,7 @@
 		uri /oauth2/auth?allowed_emails=nobody@invalid,{$ADMIN_EMAILS}
 		@denied status 403
 		handle_response @denied {
-			respond "This account has no access here." 403
+			error 403
 		}
 		@login status 401
 		# Not logged in: show the public landing page in place; its button starts SSO back to this URL.
@@ -37,7 +37,8 @@
 	}
 
 	# Filebrowser share links: any logged-in user (admin or guest). Not logged in: straight to Google, then back.
-	# ponytail: whole /public/* prefix, narrow to the exact share routes once seen in the browser.
+	# /public/* is Filebrowser's share-only area (page /public/share/<hash>, API /public/api/...?hash=<hash>);
+	# every call needs the share hash, so narrowing the prefix further buys nothing.
 	@share {
 		host files.nikmen.duckdns.org
 		path /public/*
@@ -72,6 +73,15 @@
 		}
 	}
 	import sso
+
+	# Errors Caddy itself raises (app down -> 502, SSO 403, ...) get one man-page styled page.
+	# Error pages the apps send themselves pass through untouched.
+	handle_errors {
+		root * /etc/caddy/errors
+		rewrite * /index.html
+		templates
+		file_server
+	}
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"

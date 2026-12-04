@@ -1,0 +1,88 @@
+{{- $code := placeholder "http.error.status_code" -}}
+{{- $app := index (splitList "." .Host) 0 -}}
+{{- $path := placeholder "http.request.orig_uri.path" -}}
+{{- $url := printf "https://%s%s" (placeholder "http.request.hostport") (placeholder "http.request.orig_uri") -}}
+{{- $mail := printf "mailto:menounosnikitas@gmail.com?subject=%s%%20%s" $app $code -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{$app}}: {{$code}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Same man-page look as ../landing/index.html */
+  :root { --bg:#24273a; --text:#cad3f5; --dim:#8087a2; --blue:#8aadf4; --green:#a6da95; --peach:#f5a97f; --red:#ed8796; }
+  @media (prefers-color-scheme: light) { :root { --bg:#eff1f5; --text:#4c4f69; --dim:#8c8fa1; --blue:#1e66f5; --green:#40a02b; --peach:#fe640b; --red:#d20f39; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.7 "JetBrains Mono", ui-monospace, monospace; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .page { max-width: 80ch; margin: 0 auto; padding: 2rem 16px 3rem; }
+
+  .prompt { margin: 0 0 2.5rem; color: var(--dim); overflow-wrap: anywhere; }
+  .prompt .ps { color: var(--green); }
+  .prompt b { color: var(--text); font-weight: 400; }
+  .prompt .out { display: block; margin-top: .25rem; color: var(--text); }
+  .prompt strong { color: var(--peach); font-weight: 700; }
+  .prompt em { color: var(--red); font-style: normal; }
+  .act { color: var(--bg); background: var(--green); padding: .1rem .6rem; text-decoration: none; font-weight: 700; white-space: nowrap; }
+  .act:hover { background: var(--blue); }
+
+  .head { display: flex; justify-content: space-between; gap: 1rem; color: var(--dim); }
+  h2 { margin: 1.75rem 0 .25rem; font-size: 1em; font-weight: 700; }
+  section > p { margin: 0 0 0 7ch; }
+  section > p + p { margin-top: .9rem; }
+  code { font: inherit; color: var(--peach); overflow-wrap: anywhere; }
+  .see a { margin-right: 1.5ch; }
+  .foot { display: flex; justify-content: space-between; margin-top: 3rem; color: var(--dim); }
+
+  @media (max-width: 600px) {
+    section > p { margin-left: 2ch; }
+    .head span:nth-child(2) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="prompt"><span class="ps">~ $</span> <b>open {{.Host}}{{$path}}</b>
+    <span class="out"><strong>{{$app}}</strong>:
+    {{- if eq $code "403"}} <em>permission denied</em> <a class="act" href="https://auth.nikmen.duckdns.org:8443/oauth2/sign_out?rd={{urlquery $url}}">Use another account</a>
+    {{- else if eq $code "404"}} <em>no such page</em> <a class="act" href="/">Go to {{$app}}</a>
+    {{- else if or (eq $code "502") (eq $code "503") (eq $code "504")}} <em>not responding</em> <a class="act" href="">Retry</a>
+    {{- else}} <em>{{$code}} {{placeholder "http.error.status_text"}}</em> <a class="act" href="">Retry</a>
+    {{- end}}</span>
+  </p>
+
+  <div class="head"><span>{{upper $app}}(1)</span><span>{{$code}} {{placeholder "http.error.status_text"}}</span><span>{{upper $app}}(1)</span></div>
+
+  <main>
+    <section>
+      <h2>DIAGNOSTICS</h2>
+      {{- if eq $code "403"}}
+      <p>You're signed in, but this Google account isn't allowed into <b>{{$app}}</b>. Invited guests can open the files shared with them and nothing else.</p>
+      <p>Signed in with the wrong account? Use another one. Think you should have access? <a href="{{$mail}}">Mail me</a>.</p>
+      {{- else if eq $code "404"}}
+      <p>Nothing lives at <code>{{$path}}</code>. The link is old or mistyped.</p>
+      {{- else if or (eq $code "502") (eq $code "503") (eq $code "504")}}
+      <p>The server is up, but <b>{{$app}}</b> isn't answering. It's most likely restarting. Give it a minute, then retry.</p>
+      <p>Still down after a few minutes? <a href="{{$mail}}">Mail me</a>.</p>
+      {{- else}}
+      <p>This request failed with <b>{{$code}} {{placeholder "http.error.status_text"}}</b>. Retry, and if it keeps happening, <a href="{{$mail}}">mail me</a>.</p>
+      {{- end}}
+    </section>
+
+    <section class="see">
+      <h2>SEE ALSO</h2>
+      <p>{{if ne $code "403"}}<a href="https://home.nikmen.duckdns.org/">home(1)</a> <a href="https://status.nikmen.duckdns.org/">status(1)</a> {{end}}<a href="{{$mail}}">mail(1)</a></p>
+    </section>
+  </main>
+
+  <div class="foot"><span>Raspberry Pi, Chania</span><span>{{upper $app}}(1)</span></div>
+</div>
+</body>
+</html>
