@@ -12,5 +12,8 @@ for f in /srv/*/compose.yml /srv/*/compose.yaml; do
   docker compose -f "$f" up -d --build --remove-orphans || echo "FAILED: $f" >&2
 done
 
+# Caddyfile is a bind mount: an edit doesn't recreate the container, so tell Caddy to re-read it.
+docker exec caddy caddy reload --config /etc/caddy/Caddyfile || echo "FAILED: caddy reload" >&2
+
 docker ps --format 'table {{.Names}}\t{{.Status}}'
 systemctl is-active pihole-FTL cockpit.socket
