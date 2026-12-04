@@ -2,6 +2,8 @@
 {{- $app := index (splitList "." .Host) 0 -}}
 {{- $path := placeholder "http.request.orig_uri.path" -}}
 {{- $url := printf "https://%s%s" (placeholder "http.request.hostport") (placeholder "http.request.orig_uri") -}}
+{{- /* auth host: oauth2-proxy's state is "<nonce>:<url-encoded destination>"; reuse the destination. */ -}}
+{{- $rd := index (splitn ":" 2 (placeholder "http.request.uri.query.state")) "_1" | default "https%3A%2F%2Fhome.nikmen.duckdns.org%2F" -}}
 {{- $mail := printf "mailto:menounosnikitas@gmail.com?subject=%s%%20%s" $app $code -}}
 <!doctype html>
 <html lang="en">
@@ -51,7 +53,9 @@
 <div class="page">
   <p class="prompt"><span class="ps">~ $</span> <b>open {{.Host}}{{$path}}</b>
     <span class="out"><strong>{{$app}}</strong>:
-    {{- if eq $code "403"}} <em>permission denied</em> <a class="act" href="https://auth.nikmen.duckdns.org:8443/oauth2/sign_out?rd={{urlquery $url}}">Use another account</a>
+    {{- if and (eq $app "auth") (eq $code "403")}} <em>account not invited</em> <a class="act" href="https://auth.nikmen.duckdns.org:8443/oauth2/sign_out?rd={{$rd}}">Use another account</a>
+    {{- else if eq $app "auth"}} <em>sign-in failed</em> <a class="act" href="https://auth.nikmen.duckdns.org:8443/oauth2/start?rd={{$rd}}">Sign in again</a>
+    {{- else if eq $code "403"}} <em>permission denied</em> <a class="act" href="https://auth.nikmen.duckdns.org:8443/oauth2/sign_out?rd={{urlquery $url}}">Use another account</a>
     {{- else if eq $code "404"}} <em>no such page</em> <a class="act" href="/">Go to {{$app}}</a>
     {{- else if or (eq $code "502") (eq $code "503") (eq $code "504")}} <em>not responding</em> <a class="act" href="">Retry</a>
     {{- else}} <em>{{$code}} {{placeholder "http.error.status_text"}}</em> <a class="act" href="">Retry</a>
@@ -63,7 +67,12 @@
   <main>
     <section>
       <h2>DIAGNOSTICS</h2>
-      {{- if eq $code "403"}}
+      {{- if and (eq $app "auth") (eq $code "403")}}
+      <p>Google signed you in, but this account isn't on the invite list. If you have more than one Google account, pick the invited one.</p>
+      <p>Not invited yet? <a href="{{$mail}}">Mail me</a> the address you want to use.</p>
+      {{- else if eq $app "auth"}}
+      <p>Sign-in didn't finish. This happens when a sign-in link is reused or sits open too long. Start again from the button above.</p>
+      {{- else if eq $code "403"}}
       <p>You're signed in, but this Google account isn't allowed into <b>{{$app}}</b>. Invited guests can open the files shared with them and nothing else.</p>
       <p>Signed in with the wrong account? Use another one. Think you should have access? <a href="{{$mail}}">Mail me</a>.</p>
       {{- else if eq $code "404"}}

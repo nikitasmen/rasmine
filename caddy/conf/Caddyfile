@@ -93,7 +93,14 @@
 
 	@auth host auth.nikmen.duckdns.org
 	handle @auth {
-		reverse_proxy 127.0.0.1:4180
+		# oauth2-proxy's own failure pages (account not invited, broken callback) -> our error page.
+		reverse_proxy 127.0.0.1:4180 {
+			@failed status 4xx 5xx
+			handle_response @failed {
+				# message first: a lone non-numeric arg would be read as the message, status 500
+				error "oauth2-proxy refused" {rp.status_code}
+			}
+		}
 	}
 
 	@pihole host pihole.nikmen.duckdns.org
