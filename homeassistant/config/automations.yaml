@@ -18,6 +18,8 @@
     target:
       entity_id:
       - light.living_room_tv_strip
+      - light.living_room_bj_led_023a
+    data: {}
 - id: lights_follow_phone_away
   alias: Lights off when phone leaves Wi-Fi
   triggers:
@@ -35,3 +37,5 @@
     target:
       entity_id:
       - light.living_room_tv_strip
+      - light.living_room_bj_led_023a
+    data: {}
