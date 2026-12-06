@@ -1,9 +1,10 @@
 {{- $code := placeholder "http.error.status_code" -}}
 {{- $app := index (splitList "." .Host) 0 -}}
-{{- $path := placeholder "http.request.orig_uri.path" -}}
+{{- /* templates is text/template: nothing is auto-escaped, so request-derived values get | html here. */ -}}
+{{- $path := placeholder "http.request.orig_uri.path" | html -}}
 {{- $url := printf "https://%s%s" (placeholder "http.request.hostport") (placeholder "http.request.orig_uri") -}}
 {{- /* auth host: oauth2-proxy's state is "<nonce>:<url-encoded destination>"; reuse the destination. */ -}}
-{{- $rd := index (splitn ":" 2 (placeholder "http.request.uri.query.state")) "_1" | default "https%3A%2F%2Fhome.nikmen.duckdns.org%2F" -}}
+{{- $rd := index (splitn ":" 2 (placeholder "http.request.uri.query.state")) "_1" | default "https%3A%2F%2Fhome.nikmen.duckdns.org%2F" | html -}}
 {{- $mail := printf "mailto:menounosnikitas@gmail.com?subject=%s%%20%s" $app $code -}}
 <!doctype html>
 <html lang="en">
@@ -51,7 +52,7 @@
 </head>
 <body>
 <div class="page">
-  <p class="prompt"><span class="ps">~ $</span> <b>open {{.Host}}{{$path}}</b>
+  <p class="prompt"><span class="ps">~ $</span> <b>open {{html .Host}}{{$path}}</b>
     <span class="out"><strong>{{$app}}</strong>:
     {{- if and (eq $app "auth") (eq $code "403")}} <em>account not invited</em> <a class="act" href="https://auth.nikmen.duckdns.org:8443/oauth2/sign_out?rd={{$rd}}">Use another account</a>
     {{- else if eq $app "auth"}} <em>sign-in failed</em> <a class="act" href="https://auth.nikmen.duckdns.org:8443/oauth2/start?rd={{$rd}}">Sign in again</a>
