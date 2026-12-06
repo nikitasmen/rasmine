@@ -39,6 +39,7 @@ ufw allow 67/udp                                        # DHCP: clients ask from
 ufw allow from 192.168.2.0/24 to any port 80 proto tcp   # Caddy http→https redirect
 ufw allow 443/tcp                                        # Caddy (router maps public 8443 → 443)
 ufw allow 8443/tcp                                       # Caddy, same URL at home
+ufw allow 9443/tcp                                       # Caddy layer4 → pwvault board (raw TLS, mTLS on the board)
 ufw delete allow from 172.16.0.0/12 >/dev/null 2>&1 || true   # old rule: containers could reach every host port
 ufw allow from 172.16.0.0/12 to any port 53              # Docker containers → host DNS (Pi-hole) only
 ufw --force enable

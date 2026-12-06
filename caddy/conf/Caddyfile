@@ -1,3 +1,17 @@
+{
+	# pwvault: raw TCP to the ESP32 vault board, never decrypted here. The board's mutual TLS is the login
+	# (no SSO: the apps can't do Google login, and a client cert is stronger). Pairing (board :8444) stays LAN-only.
+	# PWVAULT_BOARD (caddy/.env) = the board's ip:443, its static lease in Pi-hole. Unset, the route refuses
+	# connections (127.0.0.1:1) instead of failing the whole config and every other site with it.
+	layer4 {
+		:9443 {
+			route {
+				proxy {$PWVAULT_BOARD:127.0.0.1:1}
+			}
+		}
+	}
+}
+
 (sso) {
 	# park: the phone app can't send the SSO cookie. Only park's /login (where a device signs in
 	# and gets a token) goes through SSO; the rest of park checks that token itself (WhereIpark repo, backend/server.py).

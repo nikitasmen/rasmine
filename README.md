@@ -39,6 +39,7 @@ across all subdomains.
 | Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005      | `park/`            |
 | Syncthing | `sync`                      | Docker (host net)                   | 8384      | `syncthing/`       |
 | Home Asst | `ha` (no SSO: own login+2FA) | Docker (host net)                  | 8123      | `homeassistant/`   |
+| pwvault   | `vault` on **:9443** (no SSO: client certs) | Caddy layer4 → board (`PWVAULT_BOARD`) | 9443 | `caddy/conf/Caddyfile` |
 
 ### Phone photos
 
@@ -63,6 +64,24 @@ One-time setup at `ha.…:8443`:
    enable the *Network type* (Android) / *Connection type* (iPhone) sensor. Leaving is detected instantly by it; Ping handles arriving.
 5. `automations.yaml` uses the real entity IDs (`device_tracker.phone`, `sensor.armor_22_network_type`,
    `light.living_room_tv_strip`); after a new phone or light, update them there.
+
+### pwvault (the password vault board)
+
+The vault lives only on the ESP32 board. Caddy's layer4 listener on :9443 passes the TLS stream to the board's
+:443 without opening it: the board's mutual TLS (pinned server cert,
+per-device client certs, BOOT-button approvals) is the whole access control, so there's no SSO and the Pi only
+ever sees ciphertext. One-time setup:
+1. Pi-hole → DHCP: give the board a static lease, and put it in `caddy/.env` as `PWVAULT_BOARD=<board ip>:443`
+   (then `docker compose up -d --force-recreate` in `caddy/`). Unset, :9443 refuses connections; nothing else breaks.
+2. Router: map TCP 9443 → 192.168.2.7:9443. **Never** map the board's pairing port 8444.
+3. Pair every device with the board directly, at home (its QR has the LAN IP), then change the board's address on
+   that device to `vault.nikmen.duckdns.org:9443` (desktop: Devices → Change address, TUI `c N`; Android:
+   Settings → Hosts). The Pi-hole wildcard sends that name to the Pi at home, DuckDNS outside.
+4. Android: Private DNS must be off or Automatic, or at home the name skips Pi-hole and needs hairpin NAT.
+
+If the Pi is down the board is unreachable by name; the apps keep working offline, and a device can be pointed
+back at the board's LAN IP meanwhile. Caddy's access log (and so CrowdSec) doesn't see layer4 traffic; the firewall
+bouncer still drops IPs CrowdSec has banned.
 
 Pi-hole and Cockpit are native on purpose: Cockpit manages the host itself,
 and Pi-hole runs DHCP/DNS for the whole house — it must not depend on Docker.
