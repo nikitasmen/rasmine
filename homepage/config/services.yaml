@@ -19,6 +19,10 @@
         icon: home-assistant.png
         href: https://ha.nikmen.duckdns.org:8443
         description: Lights and automations
+    - Camera:
+        icon: mdi-cctv-#cad3f5
+        href: https://cam.nikmen.duckdns.org:8443
+        description: Live feed and motion alerts; turn it on in Containers
 
 - Admin:
     - Pi-hole:
