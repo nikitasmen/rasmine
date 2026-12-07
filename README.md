@@ -155,6 +155,16 @@ docker exec caddy caddy validate --config /etc/caddy/Caddyfile   # check before 
 docker exec caddy caddy reload   --config /etc/caddy/Caddyfile   # apply Caddyfile, no downtime
 ```
 
+## Logs (all apps, one place)
+
+Every container logs to journald (`sudo sh scripts/setup-logs.sh`, one time), so
+**Cockpit → Logs** (`cockpit.…:8443`) shows Docker apps next to Pi-hole, ssh, ufw, cron…
+Filter by *Identifier* (= container name) or priority; stderr lines are priority *error*
+(many apps log everything to stderr, so that filter is noisy). CLI:
+`journalctl -f CONTAINER_NAME=caddy`, `journalctl -p err --since today`.
+`docker logs` and Dockge's Logs still work. Caddy's access log is a file
+(`caddy/data/logs/`, read by CrowdSec), not in the journal. Journal capped at 500 MB.
+
 ## Access control
 
 - Who may log in: one email per line in `oauth2/emails.txt` (admins + invited guests), then
