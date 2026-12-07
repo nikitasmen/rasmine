@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>cam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Same man-page look as ../landing and ../errors */
+  :root { --bg:#24273a; --text:#cad3f5; --dim:#8087a2; --blue:#8aadf4; --green:#a6da95; --peach:#f5a97f; --red:#ed8796; --line:#363a4f; }
+  @media (prefers-color-scheme: light) { :root { --bg:#eff1f5; --text:#4c4f69; --dim:#8c8fa1; --blue:#1e66f5; --green:#40a02b; --peach:#fe640b; --red:#d20f39; --line:#ccd0da; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.7 "JetBrains Mono", ui-monospace, monospace; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .page { max-width: 100ch; margin: 0 auto; padding: 2rem 16px 3rem; }
+  .prompt { margin: 0 0 1.5rem; color: var(--dim); }
+  .prompt .ps { color: var(--green); }
+  .prompt b { color: var(--text); font-weight: 400; }
+  .prompt .out { display: block; margin-top: .25rem; color: var(--text); }
+  .prompt strong { color: var(--peach); }
+  .on { color: var(--green); }
+  .off { color: var(--red); }
+  .act { font: inherit; border: 0; cursor: pointer; color: var(--bg); background: var(--green); padding: .1rem .6rem; text-decoration: none; font-weight: 700; }
+  .act:hover { background: var(--blue); }
+  .feed { border: 1px solid var(--line); aspect-ratio: 4 / 3; display: grid; place-items: center; background: #000; }
+  .feed img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .feed p { color: var(--dim); margin: 0; padding: 1rem; text-align: center; }
+  h2 { margin: 1.75rem 0 .25rem; font-size: 1em; }
+  section > p { margin: 0 0 0 7ch; }
+  .foot { display: flex; justify-content: space-between; margin-top: 3rem; color: var(--dim); }
+  @media (max-width: 600px) { section > p { margin-left: 2ch; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="prompt"><span class="ps">~ $</span> <b>watch cam</b>
+    <span class="out"><strong>cam</strong>: <span id="state">connecting…</span></span>
+  </p>
+
+  <div class="feed">
+    <img id="live" src="/stream" alt="Live camera feed">
+    <p id="msg" hidden>No feed. The camera stack is stopped (or restarting).<br><br>
+      <button class="act" id="retry">Retry</button></p>
+  </div>
+
+  <section>
+    <h2>SEE ALSO</h2>
+    <p><a href="https://files.nikmen.duckdns.org/">files(1)</a> recordings in <code>Camera/&lt;date&gt;/</code>
+      &nbsp; <a href="https://docker.nikmen.duckdns.org/">dockge(1)</a> start / stop the <code>camera</code> stack</p>
+  </section>
+
+  <div class="foot"><span>Raspberry Pi, Chania</span><span>CAM(1)</span></div>
+</div>
+<script>
+  // MJPEG <img>: onload fires on the first frame, onerror when Caddy answers 502 (stack stopped).
+  const img = document.getElementById('live'), msg = document.getElementById('msg'), state = document.getElementById('state');
+  img.onload = () => { state.textContent = 'live'; state.className = 'on'; };
+  // Not every browser fires load for multipart MJPEG; a decoded frame (naturalWidth) means live too.
+  setTimeout(() => { if (img.naturalWidth) img.onload(); }, 3000);
+  img.onerror = () => { img.hidden = true; msg.hidden = false; state.textContent = 'off'; state.className = 'off'; };
+  document.getElementById('retry').onclick = () => {
+    msg.hidden = true; img.hidden = false; state.textContent = 'connecting…'; state.className = '';
+    img.src = '/stream?' + Date.now();
+  };
+</script>
+</body>
+</html>

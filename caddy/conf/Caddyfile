@@ -145,6 +145,21 @@
 		}
 	}
 
+	# Camera: static page from caddy/conf/cam/, MJPEG from motion (camera/) on /stream. Stack stopped -> 502 -> page shows "off".
+	@cam host cam.nikmen.duckdns.org
+	handle @cam {
+		handle /stream {
+			rewrite * /?
+			reverse_proxy localhost:3007 {
+				flush_interval -1
+			}
+		}
+		handle {
+			root * /etc/caddy/cam
+			file_server
+		}
+	}
+
 	import svc files 8080
 	import svc cockpit 9090
 	import svc status 3001

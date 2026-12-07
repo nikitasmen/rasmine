@@ -39,7 +39,18 @@ across all subdomains.
 | Park sync | `park` (SSO on /login only) | Docker (built from WhereIpark repo) | 3005      | `park/`            |
 | Syncthing | `sync`                      | Docker (host net)                   | 8384      | `syncthing/`       |
 | Home Asst | `ha` (no SSO: own login+2FA) | Docker (host net)                  | 8123      | `homeassistant/`   |
+| Camera    | `cam` (off by default)      | Docker (`motion`, USB webcam)       | 3007      | `camera/`          |
 | pwvault   | `vault` on **:9443** (no SSO: client certs) | Caddy layer4 → board (`PWVAULT_BOARD`) | 9443 | `caddy/conf/Caddyfile` |
+
+### Camera (on/off)
+
+`camera/` runs `motion` on the USB webcam: it records a clip per movement into
+`files/Camera/<date>/` (visible in Files, pruned after 14 days) and pushes a
+notification to the ntfy topic in `camera/.env` (`NTFY_TOPIC=...`; subscribe in
+the ntfy app). Live view at `cam.…:8443` (page: `caddy/conf/cam/index.html`, shows "off" when the stack is stopped). It is **off by default**: Start/Stop
+it in Dockge before leaving / after coming back. `start.sh` skips it
+(`x-autostart: false`). Too many false alerts → raise `threshold` /
+`minimum_motion_frames` in `camera/motion.conf`, then restart the stack.
 
 ### Phone photos
 

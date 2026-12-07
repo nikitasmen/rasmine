@@ -9,6 +9,7 @@ systemctl enable --now pihole-FTL cockpit.socket docker
 # One compose project per folder (what Dockge manages). One broken folder doesn't stop the rest.
 for f in /srv/*/compose.yml /srv/*/compose.yaml; do
   [ -f "$f" ] || continue
+  grep -q '^x-autostart: false' "$f" && continue   # on/off stacks (camera/): Dockge only
   docker compose -f "$f" up -d --build --remove-orphans || echo "FAILED: $f" >&2
 done
 

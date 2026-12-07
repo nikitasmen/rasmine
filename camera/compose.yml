@@ -1,0 +1,20 @@
+# USB webcam on the Pi: motion detection, clips into Files (Camera/), ntfy push per event.
+# Off by default: start/stop it in Dockge (docker.…). start.sh skips it (x-autostart below);
+# restart: unless-stopped keeps whatever state you left it in across reboots.
+# Live view: cam.… (page in caddy/conf/cam/, stream proxied by Caddy behind SSO).
+x-autostart: false
+
+services:
+  camera:
+    build: .
+    container_name: camera
+    restart: unless-stopped
+    env_file: .env                     # NTFY_TOPIC=<long random string> (subscribe to it in the ntfy app)
+    devices:
+      - /dev/video0:/dev/video0        # check with `ls /dev/video*` on the Pi; a webcam often adds video1 (metadata)
+    ports:
+      - 127.0.0.1:3007:8081            # MJPEG live stream, only through Caddy + SSO
+    volumes:
+      - ./motion.conf:/etc/motion/motion.conf:ro
+      - /srv/files/Camera:/var/lib/motion   # clips show up in Files; motion deletes >14 days old
+      - /etc/localtime:/etc/localtime:ro    # clip names + notification times in local time
