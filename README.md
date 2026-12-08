@@ -175,7 +175,8 @@ Filter by *Identifier* (= container name) or priority; stderr lines are priority
   Checked by Caddy's `forward_auth ... ?allowed_emails=` in the `(sso)` block; fails closed if empty.
 - Who came in: `docker logs oauth2-proxy` (email + IP per request).
 - Secrets live in `oauth2/.env`, `caddy/.env` and `homepage/.env` (`chmod 600`).
-  `homepage/.env` holds `HOMEPAGE_VAR_PIHOLE_KEY` (Pi-hole app password) and
+  `homepage/.env` holds `HOMEPAGE_VAR_PIHOLE_KEY` (Pi-hole app password),
+  `HOMEPAGE_VAR_UPTIMEROBOT_KEY` (UptimeRobot monitor-specific API key for the auth `/ping` monitor) and
   `HOMEPAGE_VAR_KUMA_SLUG` (slug of an Uptime Kuma status page). After editing a
   `.env`, recreate the container (`docker compose up -d --force-recreate` in its folder); a restart
   does not reread it.
@@ -184,12 +185,15 @@ Filter by *Identifier* (= container name) or priority; stderr lines are priority
 
 - `/srv` is the USB HDD (`/dev/sda1`), mounted via `/etc/fstab` with `nofail`
   so the Pi still boots (and Pi-hole still serves DHCP/DNS) if the disk dies.
+  Boot waits up to 120 s for it (`x-systemd.device-timeout`): after a power cut the
+  disk can be slow to spin up, and a missed mount leaves Docker down until someone runs `mount -a`.
+- Hardware watchdog (`/etc/systemd/system.conf.d/watchdog.conf`, 14 s): a frozen Pi reboots itself.
 - Docker's data-root is `/srv/docker`; a drop-in
   (`docker.service.d/wait-for-srv.conf`, `RequiresMountsFor=/srv`) makes
   Docker wait for the disk instead of failing.
 - The empty `/srv` mount point on the SD card is immutable, so nothing can
   write there while the disk is unmounted.
-- Set up both with `sudo sh scripts/setup-mount.sh` (safe to re-run).
+- Set up all of these with `sudo sh scripts/setup-mount.sh` (safe to re-run).
 - After a power cut, if Docker fails with `mkdir /srv/docker: operation not
 permitted`, the disk isn't mounted: `sudo mount -a`, then
   `sudo scripts/start.sh`.
