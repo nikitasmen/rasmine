@@ -39,3 +39,24 @@
       - light.living_room_tv_strip
       - light.living_room_bj_led_023a
     data: {}
+- id: '1796717381101'
+  alias: Home lights at the morning
+  description: ''
+  triggers:
+  - trigger: time
+    at: 08:45:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      area_id: living_room
+    data:
+      effect: Aurora
+  mode: single
